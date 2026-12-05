@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tap Water PFAS Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a public right-to-know tool, plain and exact like a utility's water quality report
+   IDEA the Consumer Confidence Report / lab certificate a utility mails you, made personal and current
+   PICTURE the lab sheet itself: each chemical as a bar on a log scale against its federal limit line
+   COLOUR deep reservoir blue band, white sheet, signal red for above-limit, slate for no-limit detections
+   TYPE Public Sans (the US federal web typeface) 800 + 400
+   LAYOUT blue band with title and ZIP entry; below, sheet: chart left, filter advice right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1620);--ink:light-dark(#0d2230,#e6eef4);--mut:light-dark(#4d6272,#9db1c0);--rule:light-dark(#d9e2e8,#22323f);--band:light-dark(#063e63,#04263d);--sheet:light-dark(#f4f8fa,#101f2b);--red:light-dark(#c8102e,#ff5a6e);--blue:light-dark(#0b6fb0,#4fb0f0);--slate:light-dark(#7d93a5,#6f8799);--ok:light-dark(#1d7a4c,#4cc88a);--chip:light-dark(#e8f1f7,#16293a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);color:#fff}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 48px;align-items:end}
+h1{font-weight:800;font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+header p{margin:0;max-width:60ch;color:#cfe3f1}
+form{display:flex;gap:10px;flex-wrap:wrap}
+label.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#zip{font:700 28px/1 "Public Sans",sans-serif;letter-spacing:.06em;width:7.2em;padding:12px 14px;border-radius:8px;border:2px solid #9cc7e4;background:#fff;color:#0d2230}
+#zip:focus,button:focus-visible,.tab:focus-visible,.ex:focus-visible{outline:3px solid #ffd447;outline-offset:2px}
+#go{font:700 17px "Public Sans",sans-serif;padding:0 22px;min-height:56px;border:0;border-radius:8px;background:#fff;color:#063e63;cursor:pointer}
+#go:hover{background:#e3f1fb}
+.exs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:14px;color:#cfe3f1;align-items:center}
+.ex{font:500 14px "Public Sans",sans-serif;background:transparent;color:#fff;border:1px solid #6fa7cd;border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
+.ex:hover{background:#0b5585}
+main .wrap{display:grid;gap:22px}
+#status{font-size:15px;color:var(--mut)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:600 14px "Public Sans",sans-serif;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer;text-align:left;max-width:100%}
+.tab[aria-selected=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:var(--chip)}
+.tab .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--slate)}
+.tab .dot.x{background:var(--red)}
+.tab .dot.n{background:var(--ok)}
+.sheet{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:start}
+.verdict{font-weight:800;font-size:clamp(24px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 6px;text-wrap:balance}
+.meta{font-size:14px;color:var(--mut);margin:0 0 16px}
+.chart{border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:8.2em minmax(0,1fr) 5.6em;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule)}
+.row .nm{font-weight:700;font-size:15px;line-height:1.2}
+.row .nm small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.track{position:relative;height:22px;background:var(--sheet);border-radius:3px}
+.bar{position:absolute;left:0;top:3px;bottom:3px;border-radius:2px;background:var(--slate)}
+.bar.x{background:var(--red)}
+.bar.r{background:repeating-linear-gradient(135deg,var(--red) 0 5px,color-mix(in srgb,var(--red) 45%,transparent) 5px 9px)}
+.bar.b{background:var(--blue)}
+.mx{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.55}
+.lim{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--ink)}
+.val{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
+.val small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.tag{grid-column:2/4;font-size:13px;color:var(--mut);margin-top:-4px}
+.tag b{color:var(--ink)}
+.hl{display:block;color:var(--ink);margin-top:3px}
+.axis{display:grid;grid-template-columns:8.2em minmax(0,1fr) 5.6em;gap:10px;font-size:13px;color:var(--mut);padding-top:4px}
+.axis .t{position:relative;height:18px}
+.axis .t span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:10px}
+.key i{display:inline-block;width:18px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.empty{padding:18px;background:var(--sheet);border-radius:8px}
+aside{background:var(--sheet);border-radius:10px;padding:20px}
+aside h2{font-size:22px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+.lvl{display:inline-block;font-weight:700;font-size:13px;border-radius:999px;padding:3px 10px;margin-bottom:10px;color:#fff;background:var(--slate)}
+.lvl.hi{background:var(--red)}
+.lvl.md{background:var(--blue)}
+.lvl.lo{background:var(--ok)}
+.look{border-left:3px solid var(--blue);padding:4px 0 4px 12px;margin:12px 0;font-size:15px}
+.prod{border-top:1px solid var(--rule);padding:12px 0}
+.prod h3{font-size:16px;margin:0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.prod h3 em{font-style:normal;font-weight:600;font-size:12px;color:var(--blue);border:1px solid var(--blue);border-radius:999px;padding:1px 8px}
+.prod p{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.prod.best h3 em{background:var(--blue);color:var(--bg)}
+.note{font-size:14px;margin:10px 0 0}
+.lens{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px}
+.lens div{border-top:3px solid var(--ink);padding-top:10px}
+.lens h3{font-size:16px;margin:0 0 4px}
+.lens p{margin:0;font-size:15px}
+section h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 6px;text-wrap:balance}
+.nat{background:var(--sheet)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:14px;margin:16px 0 24px}
+.stats div{border-top:2px solid var(--ink);padding-top:8px}
+.stats b{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.stats span{font-size:14px;color:var(--mut)}
+.drow{display:grid;grid-template-columns:7em minmax(0,1fr) 3.6em 9.5em;gap:10px;align-items:center;font-size:14px;padding:5px 0;border-bottom:1px solid var(--rule)}
+.drow .track{height:16px;background:transparent}
+.drow .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.pill{font-size:12px;white-space:nowrap}
+.pill.k{color:var(--red);font-weight:700}
+.pill.r{color:var(--red)}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px}
+details{border-top:1px solid var(--rule);padding:10px 0}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+.small{font-size:14px;color:var(--mut)}
+footer{font-size:14px;color:var(--mut)}
+@media(max-width:860px){.sheet,.cols{grid-template-columns:minmax(0,1fr)}header .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row,.axis{grid-template-columns:6.4em minmax(0,1fr) 4.8em;gap:8px}.drow{grid-template-columns:5.6em minmax(0,1fr) 3em}.drow .pill{grid-column:1/4;margin-top:-4px}#zip{font-size:24px}}
+@media(prefers-reduced-motion:no-preference){.bar{transition:width .5s ease}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<div>
+<h1>What is in your tap water, and which filter handles it?</h1>
+<p>Enter a ZIP code to see EPA's measured levels of 29 PFAS "forever chemicals" and lithium for the water systems that serve it, how they compare to federal limits now being rolled back, and the filter certification that matches your results.</p>
+</div>
+<div>
+<form id="f" novalidate>
+<label class="sr" for="zip">ZIP code</label>
+<input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" placeholder="ZIP code" value="">
+<button id="go" type="submit">Check my water</button>
+</form>
+<div class="exs" id="exs">Try:</div>
+</div>
+</div>
+</header>
+
+<main class="band">
+<div class="wrap">
+<div id="status" role="status">Loading EPA's UCMR 5 results for 10,313 water systems...</div>
+<div class="tabs" id="tabs" role="tablist" aria-label="Water systems serving this ZIP"></div>
+<div class="sheet" id="sheet" hidden>
+<div>
+<p class="verdict" id="verdict"></p>
+<p class="meta" id="meta"></p>
+<div class="chart" id="chart"></div>
+<div class="key">
+<span><i style="background:var(--red)"></i>Above a limit EPA proposes to keep (PFOA, PFOS)</span>
+<span><i style="background:repeating-linear-gradient(135deg,var(--red) 0 5px,color-mix(in srgb,var(--red) 45%,transparent) 5px 9px)"></i>Above a 2024 limit EPA proposes to repeal</span>
+<span><i style="background:var(--blue)"></i>Detected, below its limit</span>
+<span><i style="background:var(--slate)"></i>Detected, no federal limit</span>
+<span><i style="border-left:2px dashed var(--ink);width:2px;border-radius:0"></i>Federal limit or health reference</span>
+</div>
+<p class="small">Health notes describe what studies have found, mostly at higher or longer exposures. They are not a diagnosis. Long-chain PFAS take years to leave the body, so cutting exposure now lowers what you carry later.</p>
+<p class="small">Bar = highest sampling-point average (EPA's method; non-detects count as zero). Black tick = single highest sample. Log scale.</p>
+</div>
+<aside id="rec" aria-live="polite"></aside>
+</div>
+<section id="lensWrap" hidden>
+<h2>What the May 2026 rollback means for this system</h2>
+<div class="lens" id="lens"></div>
+</section>
+</div>
+</main>
+
+<section class="band nat">
+<div class="wrap">
+<h2>The most common PFAS in US tap water have no limit, and no filter certification covers them</h2>
+<p class="small">All 10,313 systems in EPA's final UCMR 5 dataset (samples 2023 to 2025). Our counts reproduce EPA's July 2026 Data Summary exactly.</p>
+<div class="stats" id="stats"></div>
+<div class="cols">
+<div id="det"></div>
+<div>
+<h3>Why this matters for a household</h3>
+<p>The three PFAS detected in the most systems (PFPeA, PFBA, PFHxA) are short-chain compounds. They have no enforceable federal limit, they are not part of the NSF "Total PFAS" filter claim, and in carbon filters they break through sooner than PFOA and PFOS. Reverse osmosis is the household technology that removes them reliably, but no certification verifies it.</p>
+<p>The proposed rescission removes enforceable limits from only 9 systems that exceed nothing else, while the proposed extension gives 1,127 systems above the PFOA or PFOS limits up to two more years (2031) to comply. For their customers, a certified home filter is the bridge.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>How this was built and what it cannot tell you</h2>
+<details open><summary>Data and method</summary>
+<p>Source: EPA, Fifth Unregulated Contaminant Monitoring Rule (UCMR 5) Occurrence Data, final release (files dated August 27, 2026): 1,992,001 results from 10,313 systems, plus EPA's list of ZIP codes each system serves and the treatment and PFAS-source answers systems reported. Averages follow EPA's Table 4 method: each sampling point's results (2 for groundwater, 4 for surface water) are averaged with non-detects as zero, and the worst point is shown. As a check, this method returns 662 large systems above a 2024 limit and 474 smaller ones, matching EPA's published 662 and 419 + 55.</p>
+</details>
+<details><summary>Limits of the data</summary>
+<p>UCMR 5 results do not determine legal compliance, which uses quarterly running averages from later compliance monitoring. Samples date from 2023 to 2025, so a utility may have added treatment since. ZIP codes list the areas a system serves, not exact boundaries: if several systems appear, check your water bill. Systems serving under 3,300 people were only sampled, and private wells are not covered. Lithium has no federal limit; EPA's 10 µg/L figure is a non-regulatory screening level.</p>
+</details>
+<details><summary>Filter recommendations</summary>
+<p>Recommendations name the certification to look for first. Example products were checked against manufacturer performance data sheets and certifier claims (NSF, IAPMO, WQA) in December 2026. Certifications are per model and change: confirm the exact model in the certifier's listing before buying. Older PFOA/PFOS certifications were tested against a 70 ppt benchmark and newer ones against 20 ppt, both well above the 4 ppt federal limit. One widely marketed RO system was left out because its PFOA/PFOS results come from a lab test rather than a certification. This tool has no affiliation with any manufacturer.</p>
+</details>
+<p class="small">Sources: <a href="https://www.epa.gov/dwucmr/occurrence-data-unregulated-contaminant-monitoring-rule">EPA UCMR occurrence data</a> · <a href="https://www.epa.gov/sdwa/proposed-pfoa-and-pfos-compliance-extension-rule">Proposed PFOA/PFOS compliance extension</a> · <a href="https://www.epa.gov/sdwa/proposed-pfas-rescission-rule">Proposed PFAS rescission</a> · <a href="https://www.iarc.who.int/news-events/iarc-monographs-evaluate-the-carcinogenicity-of-perfluorooctanoic-acid-pfoa-and-perfluorooctanesulfonic-acid-pfos">IARC on PFOA and PFOS</a> · <a href="https://www.atsdr.cdc.gov/toxprofiles/tp200-c3.pdf">ATSDR PFAS half-lives</a> · <a href="https://www.epa.gov/system/files/documents/2023-11/ucmr5-technical-fact-sheet-lithium-in-drinking-water.pdf">EPA lithium fact sheet</a> · <a href="https://info.nsf.org/Certified/DWTU/">NSF certified filter listings</a> · <a href="https://pld.iapmo.org/">IAPMO listings</a> · <a href="https://find.wqa.org/find-products">WQA listings</a></p>
+</div>
+</section>
+
+<script>
+{
+const NAT = {"systems":10313,"any_exceed":1136,"pfoa_pfos_exceed":1127,"only_rescinded_exceed":9,"li_over_hrl":2747,"any_pfas":3595};
+const EXAMPLES = [["28401","Wilmington, NC"],["51101","Sioux City, IA"],["90405","Santa Monica, CA"],["29627","Belton, SC"],["10001","New York, NY"]];
+// regulatory status (ppt; lithium in ug/L)
+const KEEP = {PFOA:4, PFOS:4};
+const RESC = {PFHxS:10, PFNA:10, "HFPO-DA":10};
+const REF = {PFBA:6000, PFHxA:3000};
+const TOTAL = new Set(["PFOA","PFOS","PFHxS","PFNA","PFHpA","PFBS","PFDA"]);
+const SHORT = new Set(["PFBA","PFPeA","PFHxA","PFHpA","PFBS","PFPeS","PFMPA","PFMBA","NFDHA","PFEESA","4:2 FTS"]);
+const DESC = {PFOA:"long-chain, C8",PFOS:"long-chain, C8",PFHxS:"long-chain, C6 sulfonate",PFNA:"long-chain, C9","HFPO-DA":"GenX replacement",PFBS:"short-chain, C4",PFBA:"short-chain, C4",PFPeA:"short-chain, C5",PFHxA:"short-chain, C6",PFHpA:"short-chain, C7",PFDA:"long-chain, C10","6:2 FTS":"fluorotelomer",PFPeS:"short-chain, C5",lithium:"metal"};
+// Health notes: EPA 2022 health advisories and 2024 rule, IARC Monograph 135 (2023), EPA IRIS reviews, ATSDR toxicological profile (half-lives).
+const HEALTH = {
+ PFOA:"The WHO cancer agency rates it as causing cancer in people (kidney and testicular). Human studies link it to immune, heart and birth-weight effects. Stays in your body about 2 to 8 years.",
+ PFOS:"Rated possibly cancer-causing by the WHO cancer agency. Human studies link it to immune, heart and birth-weight effects. Stays in your body about 3 to 7 years.",
+ PFHxS:"Animal studies show liver and developmental effects. One of the slowest to leave the body: about 5 to 15 years.",
+ PFNA:"Animal studies show liver and developmental effects. Stays in your body about 2.5 to 4 years.",
+ "HFPO-DA":"Animal studies link GenX to liver, kidney, immune and developmental effects, and to cancer.",
+ PFBS:"Animal studies link it to thyroid, reproductive and developmental effects. Leaves the body in about a month.",
+ PFBA:"EPA found developmental, thyroid and liver effects in animal studies. Leaves the body in about 3 days.",
+ PFHxA:"EPA reviewed liver, developmental and kidney effects in animal studies. Leaves the body in about 1 to 2 months.",
+ PFHpA:"Animal studies show liver effects. Leaves the body in about 1 to 2 months.",
+ PFDA:"Animal studies show liver and developmental effects.",
+ lithium:"At medication doses, about 1,000 times EPA's screening level, lithium can affect the thyroid, kidneys and nervous system. EPA has not found effects at tap water levels."
+};
+const TREAT = {GAC:"granular activated carbon",IEX:"ion exchange",NRO:"reverse osmosis or nanofiltration",PAC:"powdered carbon",MFL:"membrane filtration",OZN:"ozone",BAC:"biological carbon",UVL:"UV light",OTH:"other treatment"};
+const SRC = {MB:"military base",FT:"firefighting training",AO:"airport",CW:"car wash or laundry",PS:"fire and rescue",WM:"waste management",HW:"hazardous waste",UW:"injection well",SC:"solid waste",MF:"manufacturing",FP:"food packaging",TA:"textiles",PP:"paper",CC:"chemical plant",PR:"plastics",MM:"machinery",CE:"electronics",FM:"metal products",PC:"petroleum",FF:"furniture",OG:"oil and gas",UT:"sewage or utilities",CT:"construction",OT:"other"};
+const WT = {GW:"groundwater",SW:"surface water",GU:"groundwater under surface influence",MX:"mixed sources"};
+const PRODUCTS = {
+ pitcher:{t:"Pitcher",n:"Culligan ZeroWater pitcher (5-stage)",c:"IAPMO-certified to NSF/ANSI 53 for Total PFAS (PFOA, PFOS, PFHxS, PFNA, PFHpA, PFBS, PFDA) and lead.",w:"Cheapest start. Cartridges wear out faster in hard, mineral-rich water."},
+ pitcher2:{t:"Pitcher",n:"Brita Elite filter",c:"WQA-certified to NSF/ANSI 53 for PFOA/PFOS (older 70 ppt test) and lead. The standard Brita filter has no PFAS or lead certification.",w:"Long cartridge life; PFOA/PFOS only, no Total PFAS claim."},
+ sink:{t:"Under-sink carbon",n:"Aquasana Claryum 2-Stage",c:"WQA-certified to NSF/ANSI 42, 53 and 401; PFOA/PFOS tested to 20 ppt, plus lead.",w:"Filters all drinking water at one tap without wasting water."},
+ ro:{t:"Reverse osmosis",n:"Aquasana OptimH2O (AQ-RO-3)",c:"Certified to NSF/ANSI 58 (reverse osmosis) with a PFOA/PFOS claim (70 ppt test) on its data sheet.",w:"Only household option that also cuts short-chain PFAS and lithium (neither is certified). Sends some water to drain."}
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const fmt = v => v >= 100 ? Math.round(v).toLocaleString() : v >= 10 ? v.toFixed(1).replace(/\.0$/,"") : v.toFixed(1);
+const title = s => String(s).toLowerCase().replace(/\b([a-z])/g, m => m.toUpperCase()).replace(/\b(Of|And|The|Wd|Wsa|Cwd|Mwd|Dept)\b/g, m => ({Of:"of",And:"and",The:"the",Wd:"WD",Wsa:"WSA",Cwd:"CWD",Mwd:"MWD",Dept:"Dept"}[m]));
+let SYS = null, ZIPS = null, cur = null;
+
+$("exs").innerHTML = "Try:" + EXAMPLES.map(e => `<button class="ex" type="button" data-z="${e[0]}">${e[0]} ${esc(e[1])}</button>`).join("");
+$("exs").addEventListener("click", e => { const b = e.target.closest(".ex"); if (b) { $("zip").value = b.dataset.z; run(b.dataset.z); } });
+$("f").addEventListener("submit", e => { e.preventDefault(); run($("zip").value.trim()); });
+
+function pos(v, lo, hi){ v = Math.max(lo, Math.min(hi, v)); return 100 * (Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)); }
+
+function load(){
+  const getText = async (url, label) => {
+    const r = await fetch(url); const rd = r.body.getReader(); let n = 0, chunks = [];
+    for(;;){ const {done, value} = await rd.read(); if (done) break; chunks.push(value); n += value.length; $("status").textContent = `Loading ${label}: ${(n/1e6).toFixed(1)} MB`; }
+    return new TextDecoder().decode(await new Blob(chunks).arrayBuffer());
+  };
+  return Promise.all([getText("data/systems.json","EPA results"), getText("data/zips.csv","ZIP map")]).then(([s, z]) => {
+    SYS = new Map(JSON.parse(s).map(a => [a[0], {id:a[0],n:a[1],s:a[2],st:a[3],w:a[4],l:a[5],y:a[6],r:a[7],x:a[8],hi:a[9],t:a[10],lt:a[11],src:a[12]}]));
+    ZIPS = new Map(z.trim().split("\n").slice(1).map(l => { const [k, v] = l.split(","); return [k, v.split("|")]; }));
+  });
+}
+
+function run(z){
+  if (!SYS) return;
+  if (!/^\d{5}$/.test(z)) { $("status").textContent = "Enter a five-digit ZIP code."; return; }
+  try { history.replaceState(null, "", "#zip-" + z); } catch(e) {}
+  const ids = (ZIPS.get(z) || []).filter(i => SYS.has(i));
+  if (!ids.length) {
+    $("tabs").innerHTML = ""; $("sheet").hidden = true; $("lensWrap").hidden = true;
+    $("status").innerHTML = `No system in EPA's UCMR 5 data lists ZIP ${esc(z)}. Most small systems (under 3,300 people) were only sampled, and private wells are not covered. Your utility's annual Consumer Confidence Report is the next place to look.`;
+    return;
+  }
+  const list = ids.map(i => SYS.get(i)).sort((a, b) => (b.x.length - a.x.length) || (a.s === b.s ? 0 : a.s === "L" ? -1 : 1) || a.n.localeCompare(b.n));
+  $("status").textContent = list.length > 1 ? `${list.length} water systems list ZIP ${z} in their service area. Pick the one named on your water bill.` : `One water system lists ZIP ${z} in its service area.`;
+  $("tabs").innerHTML = list.length > 1 ? list.map((s, i) => {
+    const pf = Object.keys(s.r).some(k => k !== "lithium");
+    return `<button class="tab" role="tab" type="button" aria-selected="${i===0}" data-id="${esc(s.id)}"><span class="dot ${s.x.length ? "x" : pf ? "" : "n"}"></span>${esc(title(s.n))}</button>`;
+  }).join("") : "";
+  show(list[0]);
+}
+
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest(".tab"); if (!b) return;
+  for (const t of $("tabs").children) t.setAttribute("aria-selected", t === b);
+  show(SYS.get(b.dataset.id));
+});
+
+function status(c, avg){
+  if (c in KEEP) return avg >= KEEP[c] + .05 ? "x" : "b";
+  if (c in RESC) return avg >= RESC[c] + 5 ? "r" : "b";
+  if (c in REF) return avg >= REF[c] ? "x" : "";
+  return "";
+}
+
+function show(s){
+  cur = s; $("sheet").hidden = false;
+  const rs = Object.entries(s.r).filter(([c]) => c !== "lithium").sort((a, b) => (b[1][0] ?? b[1][1]) - (a[1][0] ?? a[1][1]));
+  const li = s.r.lithium;
+  const keepX = s.x.filter(c => c in KEEP), rescX = s.x.filter(c => !(c in KEEP));
+  let v;
+  if (keepX.length) v = `${keepX.join(" and ")} above the federal limit of 4 ppt`;
+  else if (rescX.length) v = `Above a 2024 PFAS limit that EPA now proposes to repeal`;
+  else if (rs.length) v = `${rs.length} PFAS detected, all below federal limits`;
+  else v = "No PFAS detected";
+  $("verdict").textContent = v;
+  const src = s.w.map(w => WT[w] || w).join(", ");
+  $("meta").textContent = `${title(s.n)} (${s.id}) · ${s.s === "L" ? "serves over 10,000 people" : "serves 10,000 or fewer"} · ${src} · ${s.l} sampling point${s.l>1?"s":""}, ${s.y[0]}${s.y[1]!==s.y[0]?"–"+s.y[1]:""}`;
+
+  const ticks = [1,4,10,100,1000];
+  let h = "";
+  if (!rs.length) h += `<div class="empty">None of the 29 PFAS were found at or above EPA's reporting levels (2 to 20 ppt) in this system's samples.</div>`;
+  for (const [c, [avg, mx, nd, n]] of rs) {
+    const a = avg ?? mx, cls = status(c, a);
+    const lim0 = KEEP[c] ?? RESC[c] ?? REF[c], lim = lim0 && lim0 <= 2000 ? lim0 : null;
+    let tag = "";
+    if (c in KEEP) tag = `Limit 4 ppt, kept in proposal; deadline could move from 2029 to 2031`;
+    else if (c in RESC) tag = `2024 limit 10 ppt; EPA proposes to repeal it`;
+    else if (c === "PFBS") tag = `No individual limit; counted in the Hazard Index EPA proposes to repeal`;
+    else if (c in REF) tag = `No federal limit; USGS health screening level ${REF[c]/1000} µg/L`;
+    else tag = `No federal limit${SHORT.has(c) ? "; short-chain, passes carbon filters sooner" : ""}`;
+    if (!TOTAL.has(c)) tag += ". Not in any filter certification";
+    tag = esc(tag) + `<span class="hl">${esc(HEALTH[c] || "Few health studies exist for this compound.")}</span>`;
+    h += `<div class="row"><div class="nm">${esc(c)}<small>${esc(DESC[c] || "PFAS")}</small></div>
+      <div class="track"><div class="bar ${cls}" style="width:${pos(a,1,2000).toFixed(1)}%"></div><div class="mx" style="left:${pos(mx,1,2000).toFixed(1)}%"></div>${lim ? `<div class="lim" style="left:${pos(lim,1,2000).toFixed(1)}%"></div>` : ""}</div>
+      <div class="val">${fmt(a)} ppt<small>${nd} of ${n} detected</small></div><div class="tag">${tag}</div></div>`;
+  }
+  if (rs.length) h += `<div class="axis"><span></span><div class="t">${ticks.map(t => `<span style="left:${pos(t,1,2000)}%">${t}</span>`).join("")}</div><span>ppt</span></div>`;
+  if (s.hi != null && s.hi >= .1) h += `<p class="small">Hazard Index (PFHxS, PFNA, GenX, PFBS mixture): ${s.hi.toFixed(2)} against a 2024 limit of 1.0${s.x.includes("HI") ? ", exceeded" : ""}.</p>`;
+  if (li) {
+    const la = (li[0] ?? li[1]) / 1000, lm = li[1] / 1000;
+    h += `<div class="row" style="margin-top:14px;border-top:2px solid var(--ink)"><div class="nm">Lithium<small>metal, mostly natural</small></div>
+      <div class="track"><div class="bar ${la >= 15 ? "x" : "b"}" style="width:${pos(la,1,1000).toFixed(1)}%"></div><div class="mx" style="left:${pos(lm,1,1000).toFixed(1)}%"></div><div class="lim" style="left:${pos(10,1,1000).toFixed(1)}%"></div></div>
+      <div class="val">${fmt(la)} µg/L<small>${li[2]} of ${li[3]} detected</small></div><div class="tag">No federal limit; EPA screening level 10 µg/L (ppb). Scale 1 to 1,000 µg/L.<span class="hl">${esc(HEALTH.lithium)}</span></div></div>`;
+  }
+  const extra = [];
+  if (s.t.length) extra.push(`The utility reported PFAS treatment in place: ${s.t.map(t => TREAT[t] || t).join(", ")}. Results may predate it.`);
+  if (s.src.length) extra.push(`Known or suspected PFAS sources it reported: ${s.src.map(c => SRC[c] || c).join(", ")}.`);
+  if (extra.length) h += `<p class="small">${esc(extra.join(" "))}</p>`;
+  $("chart").innerHTML = h;
+  recommend(s, rs, li);
+  lens(s, keepX, rescX);
+}
+
+function recommend(s, rs, li){
+  const det = rs.map(r => r[0]);
+  const shortOnly = det.length && det.every(c => SHORT.has(c) || !TOTAL.has(c));
+  const shortAny = det.some(c => SHORT.has(c));
+  const liHigh = li && ((li[0] ?? li[1]) / 1000) >= 10;
+  let lvl, cls, head, look, order;
+  if (s.x.length) {
+    lvl = "Filter recommended"; cls = "hi";
+    head = "Filter your drinking and cooking water now";
+    look = `Look for <b>NSF/ANSI 58</b> (reverse osmosis) or <b>NSF/ANSI 53</b> with a <b>PFOA/PFOS</b> or <b>Total PFAS</b> claim on the performance data sheet.`;
+    order = shortAny || liHigh ? ["ro","sink","pitcher"] : ["sink","ro","pitcher"];
+  } else if (det.length) {
+    lvl = "Optional"; cls = "md";
+    head = shortOnly ? "Detections are short-chain PFAS that carbon filters handle poorly" : "Levels are below limits; a certified filter cuts them further";
+    look = shortOnly ? `No certification covers these compounds. If you filter, <b>reverse osmosis</b> (NSF/ANSI 58) is the technology that removes them.` : `Look for <b>NSF/ANSI 53</b> with a <b>PFOA/PFOS</b> or <b>Total PFAS</b> claim.`;
+    order = shortOnly ? ["ro","sink","pitcher"] : ["pitcher","sink","ro"];
+  } else {
+    lvl = "Not needed for PFAS"; cls = "lo";
+    head = "No filter needed for the chemicals EPA tested here";
+    look = `If your home has older plumbing, the risk is lead from your own pipes, which this data does not cover. There is no safe level of lead for children; it harms brain development. Look for <b>NSF/ANSI 53</b> with a <b>lead</b> claim.`;
+    order = liHigh ? ["ro","pitcher","sink"] : ["pitcher2","sink","ro"];
+  }
+  let h = `<span class="lvl ${cls}">${lvl}</span><h2>${head}</h2><div class="look">${look}</div>`;
+  h += order.map((k, i) => { const p = PRODUCTS[k]; return `<div class="prod${i===0?" best":""}"><h3>${esc(p.n)}<em>${i===0?"Best match":esc(p.t)}</em></h3><p>${esc(p.c)} ${esc(p.w)}</p></div>`; }).join("");
+  const notes = [];
+  if (liHigh) notes.push("Lithium is above EPA's screening level. Only reverse osmosis reliably removes more than half of it, and no filter is certified for lithium.");
+  if (s.x.length && shortAny) notes.push("Short-chain PFAS were also found; they exhaust carbon cartridges sooner, so replace on schedule or choose reverse osmosis.");
+  notes.push("Confirm the exact model in the NSF, IAPMO or WQA listing before buying.");
+  h += notes.map(n => `<p class="note small">${esc(n)}</p>`).join("");
+  $("rec").innerHTML = h;
+}
+
+function lens(s, keepX, rescX){
+  const out = [];
+  if (keepX.length) {
+    out.push(["Under the 2024 rule", `This utility would need treatment to bring ${keepX.join(" and ")} under 4 ppt by April 2029, or notify customers.`]);
+    out.push(["Under EPA's May 2026 proposal", "The 4 ppt limits stay, but the utility could seek an exemption to April 2031, two more years of exposure at these levels."]);
+  }
+  if (rescX.length) out.push([keepX.length ? "Limits proposed for repeal" : "Under EPA's May 2026 proposal", `Its result above the ${rescX.map(c => c === "HI" ? "Hazard Index" : c).join(" and ")} limit${rescX.length>1?"s":""} would no longer require any action. EPA says it may regulate these chemicals again later.`]);
+  if (!keepX.length && !rescX.length) {
+    const any = Object.keys(s.r).some(k => k !== "lithium");
+    out.push(["Under both rules", any ? "No action is required: every regulated PFAS here averages below its limit. Unregulated compounds stay unregulated either way." : "No PFAS were detected, so neither rule changes anything here."]);
+  }
+  out.push(["Status", "Both proposals closed for comment on July 20, 2026 and were not final when this tool was built."]);
+  $("lens").innerHTML = out.map(o => `<div><h3>${esc(o[0])}</h3><p>${esc(o[1])}</p></div>`).join("");
+  $("lensWrap").hidden = false;
+}
+
+// national panel
+$("stats").innerHTML = [[NAT.any_pfas.toLocaleString(),"systems with at least one PFAS detected"],[NAT.any_exceed.toLocaleString(),"above at least one 2024 PFAS limit"],[NAT.only_rescinded_exceed,"above only limits proposed for repeal"],[NAT.li_over_hrl.toLocaleString(),"with lithium above EPA's screening level"]].map(a => `<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join("");
+const DET = [["PFPeA",2066],["PFBA",1935],["PFHxA",1807],["PFBS",1707],["PFOS",1352],["PFOA",1305],["PFHxS",1037],["PFHpA",555],["6:2 FTS",183],["PFNA",83],["PFPeS",50],["HFPO-DA",48]];
+const dmax = DET[0][1];
+$("det").innerHTML = `<h3>Systems with each PFAS detected</h3>` + DET.map(([c, n]) => {
+  const st = c in KEEP ? ["k","Limit kept"] : c in RESC ? ["r","Limit to be repealed"] : c === "PFBS" ? ["r","Index to be repealed"] : ["","No limit"];
+  const cert = TOTAL.has(c) ? "" : ", no filter claim";
+  return `<div class="drow"><span>${esc(c)}</span><div class="track"><div class="bar ${st[0]==="k"?"x":st[0]?"r":""}" style="width:${(100*n/dmax).toFixed(1)}%"></div></div><span class="n">${n.toLocaleString()}</span><span class="pill ${st[0]}">${st[1]}${cert}</span></div>`;
+}).join("");
+
+load().then(() => {
+  const m = location.hash.match(/^#zip-(\d{5})$/);
+  const z = m ? m[1] : "28401";
+  $("zip").value = z; run(z);
+}).catch(() => { $("status").textContent = "The data files did not load. Reload the page to try again."; });
+window.addEventListener("hashchange", () => { const m = location.hash.match(/^#zip-(\d{5})$/); if (m && SYS && (!cur || m[1] !== $("zip").value)) { $("zip").value = m[1]; run(m[1]); } });
+}
+</script>
+</body>
+</html>
