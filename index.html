@@ -121,13 +121,14 @@ details.more .key{margin-top:0}
 aside .prod.best{padding:14px 0}
 aside .prod.best h3{font-size:18px}
 @media(max-width:600px){details.row>summary{grid-template-columns:6.4em minmax(0,1fr) 4.8em;gap:8px}details.row>.tag{padding-left:0}}
-.mast{position:relative}
+.mast{position:relative;align-items:center}
 .srcs{font-weight:400}
-.srcs>summary{list-style:none;cursor:pointer;color:var(--mut);min-height:24px}
+.srcs>summary{list-style:none;cursor:pointer;color:var(--ink);font-weight:600;font-size:13px;border:1px solid var(--ink);border-radius:999px;padding:5px 14px;min-height:32px;display:inline-flex;align-items:center;gap:4px;background:var(--bg)}
+.srcs>summary:hover{background:var(--sheet)}
 .srcs>summary::-webkit-details-marker{display:none}
 .srcs>summary::after{content:" \25BE"}
-.srcs[open]>summary{color:var(--ink)}
-.srcs ul{position:absolute;right:0;top:100%;z-index:20;width:min(520px,calc(100vw - 32px));margin:6px 0 0;padding:14px 18px;list-style:none;background:var(--bg);border:1px solid var(--ink);box-shadow:0 8px 24px rgb(0 0 0 / .12);font-size:14px;line-height:1.45;max-height:70vh;overflow:auto}
+.srcs[open]>summary{background:var(--ink);color:var(--bg)}
+.srcs ul{position:absolute;right:0;top:100%;z-index:20;width:min(520px,calc(100vw - 32px));margin:10px 0 0;padding:14px 18px;list-style:none;background:var(--bg);border:1px solid var(--ink);border-radius:14px;box-shadow:0 10px 30px rgb(0 0 0 / .14);font-size:14px;line-height:1.45;max-height:70vh;overflow:auto}
 .srcs li{padding:6px 0;border-bottom:1px solid var(--rule)}
 .srcs li:last-child{border-bottom:0}
 .srcs li a{color:var(--mut)}
