@@ -33,7 +33,10 @@ Running the scripts reproduces EPA's own published numbers exactly:
 unzip ucmr5-occurrence-data.zip -d ucmr
 python3 scripts/process.py ucmr water.json
 python3 scripts/export_site_data.py water.json data/
+python3 scripts/gap_stats.py water.json
 ```
+
+`gap_stats.py` prints the certification gap numbers used in the policy brief.
 
 Needs Python 3 and pandas. `process.py` prints the verification checks above.
 
