@@ -227,7 +227,7 @@ aside .prod.best h3{font-size:18px}
 <p>Source: EPA, Fifth Unregulated Contaminant Monitoring Rule (UCMR 5) Occurrence Data, final release (files dated August 27, 2026): 1,992,001 results from 10,313 systems, plus EPA's list of ZIP codes each system serves and the treatment and PFAS-source answers systems reported. Averages follow EPA's Table 4 method: each sampling point's results (2 for groundwater, 4 for surface water) are averaged with non-detects as zero, and the worst point is shown. As a check, this method returns 662 large systems above a 2024 limit and 474 smaller ones, matching EPA's published 662 and 419 + 55.</p>
 </details>
 <details><summary>Limits of the data</summary>
-<p>UCMR 5 results do not determine legal compliance, which uses quarterly running averages from later compliance monitoring. Samples date from 2023 to 2025, so a utility may have added treatment since. ZIP codes list the areas a system serves, not exact boundaries: if several systems appear, check your water bill. Systems serving under 3,300 people were only sampled, and private wells are not covered. Lithium has no federal limit; EPA's 10 µg/L figure is a non-regulatory screening level.</p>
+<p>UCMR 5 results do not determine legal compliance, which uses quarterly running averages from later compliance monitoring. Samples date from 2023 to 2025, so a utility may have added treatment since. ZIP codes list the areas a system serves, not exact boundaries: if several systems appear, check your water bill. Systems serving under 3,300 people were only sampled, and private wells are not covered. Lithium has no federal limit; EPA's 10 parts per billion figure is a non-regulatory screening level.</p>
 </details>
 <details><summary>Filter recommendations</summary>
 <p>Recommendations name the certification to look for first. Example products were checked against manufacturer performance data sheets and certifier claims (NSF, IAPMO, WQA) in December 2026. Certifications are per model and change: confirm the exact model in the certifier's listing before buying. Older PFOA/PFOS certifications were tested against a 70 ppt benchmark and newer ones against 20 ppt, both well above the 4 ppt federal limit. One widely marketed RO system was left out because its PFOA/PFOS results come from a lab test rather than a certification. This tool has no affiliation with any manufacturer.</p>
@@ -359,13 +359,13 @@ function show(s){
     if (c in KEEP) tag = `Limit 4 ppt, kept in proposal; deadline could move from 2029 to 2031`;
     else if (c in RESC) tag = `2024 limit 10 ppt; EPA proposes to repeal it`;
     else if (c === "PFBS") tag = `No individual limit; counted in the Hazard Index EPA proposes to repeal`;
-    else if (c in REF) tag = `No federal limit; USGS health screening level ${REF[c]/1000} µg/L`;
+    else if (c in REF) tag = `No federal limit; USGS health screening level ${REF[c]/1000} ppb (${(REF[c]).toLocaleString()} ppt)`;
     else tag = `No federal limit${SHORT.has(c) ? "; short-chain, passes carbon filters sooner" : ""}`;
     if (!TOTAL.has(c)) tag += ". Not in any filter certification";
     tag = esc(tag) + `<span class="hl">${esc(HEALTH[c] || "Few health studies exist for this compound.")}</span>`;
     h += `<details class="row"><summary><div class="nm">${esc(c)}<small>${esc(DESC[c] || "PFAS")}</small></div>
       <div class="track"><div class="bar ${cls}" style="width:${pos(a,1,2000).toFixed(1)}%"></div><div class="mx" style="left:${pos(mx,1,2000).toFixed(1)}%"></div>${lim ? `<div class="lim" style="left:${pos(lim,1,2000).toFixed(1)}%"></div>` : ""}</div>
-      <div class="val">${fmt(a)} <abbr title="parts per trillion">ppt</abbr><small>${nd} of ${n} detected</small></div></summary><div class="tag">${tag}</div></details>`;
+      <div class="val">${fmt(a)} <abbr title="parts per trillion">ppt</abbr><small>in ${nd} of ${n} samples</small></div></summary><div class="tag">${tag}</div></details>`;
   }
   if (rs.length) h += `<div class="axis"><span></span><div class="t">${ticks.map(t => `<span style="left:${pos(t,1,2000)}%">${t}</span>`).join("")}</div><span>parts per trillion</span></div>`;
   if (s.hi != null && s.hi >= .1) h += `<p class="small">Hazard Index (PFHxS, PFNA, GenX, PFBS mixture): ${s.hi.toFixed(2)} against a 2024 limit of 1.0${s.x.includes("HI") ? ", exceeded" : ""}.</p>`;
@@ -373,7 +373,7 @@ function show(s){
     const la = (li[0] ?? li[1]) / 1000, lm = li[1] / 1000;
     h += `<details class="row" style="margin-top:14px;border-top:2px solid var(--ink)"><summary><div class="nm">Lithium<small>metal, mostly natural</small></div>
       <div class="track"><div class="bar ${la >= 15 ? "x" : "b"}" style="width:${pos(la,1,1000).toFixed(1)}%"></div><div class="mx" style="left:${pos(lm,1,1000).toFixed(1)}%"></div><div class="lim" style="left:${pos(10,1,1000).toFixed(1)}%"></div></div>
-      <div class="val">${fmt(la)} µg/L<small>${li[2]} of ${li[3]} detected</small></div></summary><div class="tag">No federal limit; EPA screening level 10 µg/L (ppb). Scale 1 to 1,000 µg/L.<span class="hl">${esc(HEALTH.lithium)}</span></div></details>`;
+      <div class="val">${fmt(la)} <abbr title="parts per billion">ppb</abbr><small>in ${li[2]} of ${li[3]} samples</small></div></summary><div class="tag">Lithium is measured in parts per billion (ppb), 1,000 times more than parts per trillion. 1 ppb is about one drop in a large backyard swimming pool. No federal limit; EPA uses 10 ppb as a screening level (the dotted line).<span class="hl">${esc(HEALTH.lithium)}</span></div></details>`;
   }
   const extra = [];
   if (s.t.length) extra.push(`The utility reported PFAS treatment in place: ${s.t.map(t => TREAT[t] || t).join(", ")}. Results may predate it.`);
