@@ -173,6 +173,8 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 @media(max-width:600px){.brand{font-size:17px;max-width:9em}.burger,.close{width:48px;height:48px}.tabs2{gap:20px}.tabs2 a{font-size:15px}}
 .fresh{padding-left:1.1em;margin:4px 0 12px}
 .fresh li{margin:0 0 8px}
+.buy{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;border:1px solid var(--ink);border-radius:999px;padding:6px 14px;text-decoration:none}
+.buy:hover{background:var(--ink);color:var(--bg)}
 #wave{position:fixed;inset:0;z-index:50;pointer-events:none;visibility:hidden}
 #wave svg{position:absolute;top:0;height:100%;width:160%;left:-160%}
 #wave .w1{fill:light-dark(#1f5f8b,#1c4f75)}
@@ -346,10 +348,10 @@ const TREAT = {GAC:"granular activated carbon",IEX:"ion exchange",NRO:"reverse o
 const SRC = {MB:"military base",FT:"firefighting training",AO:"airport",CW:"car wash or laundry",PS:"fire and rescue",WM:"waste management",HW:"hazardous waste",UW:"injection well",SC:"solid waste",MF:"manufacturing",FP:"food packaging",TA:"textiles",PP:"paper",CC:"chemical plant",PR:"plastics",MM:"machinery",CE:"electronics",FM:"metal products",PC:"petroleum",FF:"furniture",OG:"oil and gas",UT:"sewage or utilities",CT:"construction",OT:"other"};
 const WT = {GW:"groundwater",SW:"surface water",GU:"groundwater under surface influence",MX:"mixed sources"};
 const PRODUCTS = {
- pitcher:{t:"Pitcher",n:"Culligan ZeroWater pitcher (5-stage)",c:"IAPMO-certified to NSF/ANSI 53 for Total PFAS (PFOA, PFOS, PFHxS, PFNA, PFHpA, PFBS, PFDA) and lead.",w:"Cheapest start. Cartridges wear out faster in hard, mineral-rich water."},
- pitcher2:{t:"Pitcher",n:"Brita Elite filter",c:"WQA-certified to NSF/ANSI 53 for PFOA/PFOS (older 70 ppt test) and lead. The standard Brita filter has no PFAS or lead certification.",w:"Long cartridge life; PFOA/PFOS only, no Total PFAS claim."},
- sink:{t:"Under-sink carbon",n:"Aquasana Claryum 2-Stage",c:"WQA-certified to NSF/ANSI 42, 53 and 401; PFOA/PFOS tested to 20 ppt, plus lead.",w:"Filters all drinking water at one tap without wasting water."},
- ro:{t:"Reverse osmosis",n:"Aquasana OptimH2O (AQ-RO-3)",c:"Certified to NSF/ANSI 58 (reverse osmosis) with a PFOA/PFOS claim (70 ppt test) on its data sheet.",w:"Only household option that also cuts short-chain PFAS and lithium (neither is certified). Sends some water to drain."}
+ pitcher:{t:"Pitcher",n:"Culligan with ZeroWater 10 Cup Pitcher (ZEROP10)",u:"https://shop.culligan.com/products/10-cup-zerowater-pitcher",c:"IAPMO-certified to NSF/ANSI 53 for Total PFAS (PFOA, PFOS, PFHxS, PFNA, PFHpA, PFBS, PFDA) and lead.",w:"Cheapest start. Cartridges wear out faster in hard, mineral-rich water."},
+ pitcher2:{t:"Pitcher",n:"Brita Elite filter (OB06)",u:"https://www.brita.com/products/elite-filter/",c:"WQA-certified to NSF/ANSI 53 for PFOA/PFOS (older 70 ppt test) and lead. The standard Brita filter has no PFAS or lead certification.",w:"Long cartridge life; PFOA/PFOS only, no Total PFAS claim."},
+ sink:{t:"Under-sink carbon",n:"Aquasana Claryum 2-Stage (AQ-6200)",u:"https://www.aquasana.com/under-sink-water-filters/claryum-2-stage-AQ_6200_M.html",c:"WQA-certified to NSF/ANSI 42, 53 and 401; PFOA/PFOS tested to 20 ppt, plus lead.",w:"Filters all drinking water at one tap without wasting water."},
+ ro:{t:"Reverse osmosis",n:"Aquasana HealthShield Reverse Osmosis (AQ-HSRO800)",u:"https://www.aquasana.com/reverse-osmosis-water-filters/healthshield-reverse-osmosis/brushed-nickel-100404428.html",c:"Certified to NSF/ANSI 42, 53, 58, 372 and 401. Aquasana says it cuts PFOA, PFOS, PFNA, PFHxS and PFHpA below 4 ppt; check which of those claims are on the certified data sheet.",w:"Only household option that also cuts short-chain PFAS and lithium (neither is certified). Sends some water to drain."}
 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -497,7 +499,7 @@ function recommend(s, rs, li){
     order = liHigh ? ["ro","pitcher","sink"] : ["pitcher2","sink","ro"];
   }
   let h = `<span class="lvl ${cls}">${lvl}</span><h2>${head}</h2><div class="look">${look}</div>`;
-  const card = (k, i) => { const p = PRODUCTS[k]; return `<div class="prod${i===0?" best":""}"><h3>${esc(p.n)}<em>${i===0?"Best fit":esc(p.t)}</em></h3><p>${esc(p.c)} ${esc(p.w)}</p></div>`; };
+  const card = (k, i) => { const p = PRODUCTS[k]; return `<div class="prod${i===0?" best":""}"><h3>${esc(p.n)}<em>${i===0?"Best fit":esc(p.t)}</em></h3><p>${esc(p.c)} ${esc(p.w)}</p><a class="buy" href="${esc(p.u)}" target="_blank" rel="noopener">View on maker&rsquo;s site</a></div>`; };
   h += card(order[0], 0) + `<details class="more"><summary>Other certified options</summary>${order.slice(1).map((k, i) => card(k, i + 1)).join("")}</details>`;
   const notes = [];
   if (liHigh) notes.push("Lithium is above EPA's screening level. Only reverse osmosis reliably removes more than half of it, and no filter is certified for lithium.");
