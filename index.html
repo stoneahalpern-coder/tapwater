@@ -6,123 +6,118 @@
 <title>Tap Water PFAS Check</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: a public right-to-know tool, plain and exact like a utility's water quality report
-   IDEA the Consumer Confidence Report / lab certificate a utility mails you, made personal and current
-   PICTURE the lab sheet itself: each chemical as a bar on a log scale against its federal limit line
-   COLOUR deep reservoir blue band, white sheet, signal red for above-limit, slate for no-limit detections
-   TYPE Public Sans (the US federal web typeface) 800 + 400
-   LAYOUT blue band with title and ZIP entry; below, sheet: chart left, filter advice right; phone stacks */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1620);--ink:light-dark(#0d2230,#e6eef4);--mut:light-dark(#4d6272,#9db1c0);--rule:light-dark(#d9e2e8,#22323f);--band:light-dark(#063e63,#04263d);--sheet:light-dark(#f4f8fa,#101f2b);--red:light-dark(#c8102e,#ff5a6e);--blue:light-dark(#0b6fb0,#4fb0f0);--slate:light-dark(#7d93a5,#6f8799);--ok:light-dark(#1d7a4c,#4cc88a);--chip:light-dark(#e8f1f7,#16293a)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#121212,#ececec);--mut:light-dark(#5a5a5a,#a8a8a8);--rule:light-dark(#dcdcdc,#2e3236);--sheet:light-dark(#f2f2f2,#1c1f22);--red:light-dark(#b3261e,#ff6b5e);--blue:light-dark(#2b5d8a,#7fb2e0);--slate:light-dark(#a3abb1,#6c757c);--ok:light-dark(#2e6b3f,#6fc488)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;overflow-x:clip}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
-a{color:var(--blue)}
-.band{padding-block:clamp(22px,3.5vw,48px);padding-inline:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-header.band{background:var(--band);color:#fff}
-header .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 48px;align-items:end}
-h1{font-weight:800;font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
-header p{margin:0;max-width:60ch;color:#cfe3f1}
-form{display:flex;gap:10px;flex-wrap:wrap}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header.band{padding-bottom:20px}
+.mast{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:4px solid var(--ink);border-bottom:1px solid var(--ink);padding:8px 0;font-size:14px;font-weight:700;margin-bottom:28px}
+.mast span:last-child{font-weight:400;color:var(--mut)}
+h1{font:700 clamp(34px,5vw,54px)/1.05 "Source Serif 4",Georgia,serif;letter-spacing:-.015em;margin:0 0 12px;max-width:18ch}
+.dek{font:400 clamp(18px,2vw,21px)/1.45 "Source Serif 4",Georgia,serif;margin:0 0 10px;max-width:62ch}
+.by{font-size:14px;color:var(--mut);margin:0 0 24px}
+form{display:flex;gap:0;flex-wrap:wrap;max-width:420px}
 label.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-#zip{font:700 28px/1 "Public Sans",sans-serif;letter-spacing:.06em;width:7.2em;padding:12px 14px;border-radius:8px;border:2px solid #9cc7e4;background:#fff;color:#0d2230}
-#zip:focus,button:focus-visible,.tab:focus-visible,.ex:focus-visible{outline:3px solid #ffd447;outline-offset:2px}
-#go{font:700 17px "Public Sans",sans-serif;padding:0 22px;min-height:56px;border:0;border-radius:8px;background:#fff;color:#063e63;cursor:pointer}
-#go:hover{background:#e3f1fb}
-.exs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:14px;color:#cfe3f1;align-items:center}
-.ex{font:500 14px "Public Sans",sans-serif;background:transparent;color:#fff;border:1px solid #6fa7cd;border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
-.ex:hover{background:#0b5585}
-main .wrap{display:grid;gap:22px}
-#status{font-size:15px;color:var(--mut)}
-.tabs{display:flex;flex-wrap:wrap;gap:8px}
-.tab{font:600 14px "Public Sans",sans-serif;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer;text-align:left;max-width:100%}
-.tab[aria-selected=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:var(--chip)}
-.tab .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--slate)}
+#zip{font:600 24px/1 "Libre Franklin",sans-serif;letter-spacing:.04em;flex:1 1 9em;padding:12px 14px;border:2px solid var(--ink);border-right:0;background:var(--bg);color:var(--ink);border-radius:0}
+#go{font:700 16px "Libre Franklin",sans-serif;padding:0 20px;min-height:54px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;border-radius:0}
+#go:hover{opacity:.85}
+#zip:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.exs{margin-top:10px;font-size:14px;color:var(--mut)}
+.ex{font:inherit;background:none;border:0;padding:4px 0;margin-right:12px;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:32px}
+main .wrap{display:grid;gap:20px}
+#status{font-size:15px;color:var(--mut);border-top:1px solid var(--rule);padding-top:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 20px;border-bottom:1px solid var(--rule)}
+.tab{font:600 15px "Libre Franklin",sans-serif;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);padding:8px 0;min-height:44px;cursor:pointer;text-align:left;max-width:100%}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.tab .dot{display:inline-block;width:8px;height:8px;margin-right:6px;background:var(--slate)}
 .tab .dot.x{background:var(--red)}
 .tab .dot.n{background:var(--ok)}
-.sheet{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:start}
-.verdict{font-weight:800;font-size:clamp(24px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 6px;text-wrap:balance}
+.sheet{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px;align-items:start}
+.verdict{font:700 clamp(24px,3vw,32px)/1.15 "Source Serif 4",Georgia,serif;margin:0 0 6px;text-wrap:balance}
 .meta{font-size:14px;color:var(--mut);margin:0 0 16px}
-.chart{border-top:2px solid var(--ink)}
-.row{display:grid;grid-template-columns:8.2em minmax(0,1fr) 5.6em;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule)}
+.chart{border-top:1px solid var(--ink)}
+.row{display:grid;grid-template-columns:8.2em minmax(0,1fr) 5.6em;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
 .row .nm{font-weight:700;font-size:15px;line-height:1.2}
 .row .nm small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
-.track{position:relative;height:22px;background:var(--sheet);border-radius:3px}
-.bar{position:absolute;left:0;top:3px;bottom:3px;border-radius:2px;background:var(--slate)}
+.track{position:relative;height:18px;background:var(--sheet)}
+.bar{position:absolute;left:0;top:0;bottom:0;background:var(--slate)}
 .bar.x{background:var(--red)}
-.bar.r{background:repeating-linear-gradient(135deg,var(--red) 0 5px,color-mix(in srgb,var(--red) 45%,transparent) 5px 9px)}
+.bar.r{background:repeating-linear-gradient(135deg,var(--red) 0 4px,transparent 4px 8px);box-shadow:inset 0 0 0 1px var(--red)}
 .bar.b{background:var(--blue)}
-.mx{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.55}
-.lim{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--ink)}
+.mx{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.lim{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px dotted var(--ink)}
 .val{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
 .val small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
 .tag{grid-column:2/4;font-size:13px;color:var(--mut);margin-top:-4px}
 .tag b{color:var(--ink)}
-.hl{display:block;color:var(--ink);margin-top:3px}
+.hl{display:block;color:var(--ink);margin-top:3px;font:15px/1.45 "Source Serif 4",Georgia,serif}
 .axis{display:grid;grid-template-columns:8.2em minmax(0,1fr) 5.6em;gap:10px;font-size:13px;color:var(--mut);padding-top:4px}
 .axis .t{position:relative;height:18px}
 .axis .t span{position:absolute;transform:translateX(-50%);white-space:nowrap}
-.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:10px}
-.key i{display:inline-block;width:18px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
-.empty{padding:18px;background:var(--sheet);border-radius:8px}
-aside{background:var(--sheet);border-radius:10px;padding:20px}
-aside h2{font-size:22px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
-.lvl{display:inline-block;font-weight:700;font-size:13px;border-radius:999px;padding:3px 10px;margin-bottom:10px;color:#fff;background:var(--slate)}
-.lvl.hi{background:var(--red)}
-.lvl.md{background:var(--blue)}
-.lvl.lo{background:var(--ok)}
-.look{border-left:3px solid var(--blue);padding:4px 0 4px 12px;margin:12px 0;font-size:15px}
-.prod{border-top:1px solid var(--rule);padding:12px 0}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:12px}
+.key i{display:inline-block;width:16px;height:10px;margin-right:5px;vertical-align:middle}
+.empty{padding:16px 0;font:17px/1.5 "Source Serif 4",Georgia,serif}
+aside{border-top:4px solid var(--ink);padding-top:12px}
+aside h2{font:700 22px/1.2 "Source Serif 4",Georgia,serif;margin:0 0 4px}
+.lvl{display:block;font-weight:700;font-size:14px;margin-bottom:6px;color:var(--slate)}
+.lvl.hi{color:var(--red)}
+.lvl.md{color:var(--blue)}
+.lvl.lo{color:var(--ok)}
+.look{padding:10px 0;margin:10px 0;font-size:15px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.prod{padding:10px 0;border-bottom:1px solid var(--rule)}
 .prod h3{font-size:16px;margin:0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.prod h3 em{font-style:normal;font-weight:600;font-size:12px;color:var(--blue);border:1px solid var(--blue);border-radius:999px;padding:1px 8px}
+.prod h3 em{font-style:normal;font-weight:400;font-size:13px;color:var(--mut)}
 .prod p{margin:4px 0 0;font-size:14px;color:var(--mut)}
-.prod.best h3 em{background:var(--blue);color:var(--bg)}
+.prod.best h3 em{color:var(--ink);font-weight:700}
 .note{font-size:14px;margin:10px 0 0}
-.lens{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px}
-.lens div{border-top:3px solid var(--ink);padding-top:10px}
-.lens h3{font-size:16px;margin:0 0 4px}
-.lens p{margin:0;font-size:15px}
-section h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 6px;text-wrap:balance}
-.nat{background:var(--sheet)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:14px;margin:16px 0 24px}
-.stats div{border-top:2px solid var(--ink);padding-top:8px}
-.stats b{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.lens{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:20px}
+.lens div{border-top:1px solid var(--ink);padding-top:10px}
+.lens h3{font-size:15px;margin:0 0 4px}
+.lens p{margin:0;font:16px/1.5 "Source Serif 4",Georgia,serif}
+section h2{font:700 clamp(24px,2.8vw,32px)/1.15 "Source Serif 4",Georgia,serif;margin:0 0 6px;text-wrap:balance;max-width:28ch}
+section h3{font-size:16px}
+.nat{border-top:4px solid var(--ink)}
+.nat p,.prose{font:17px/1.55 "Source Serif 4",Georgia,serif}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:16px;margin:18px 0 26px}
+.stats div{border-top:1px solid var(--ink);padding-top:8px}
+.stats b{display:block;font:700 clamp(30px,3.6vw,42px)/1 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums}
 .stats span{font-size:14px;color:var(--mut)}
 .drow{display:grid;grid-template-columns:7em minmax(0,1fr) 3.6em 9.5em;gap:10px;align-items:center;font-size:14px;padding:5px 0;border-bottom:1px solid var(--rule)}
-.drow .track{height:16px;background:transparent}
+.drow .track{height:14px;background:transparent}
 .drow .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
-.pill{font-size:12px;white-space:nowrap}
+.pill{font-size:12px;white-space:nowrap;color:var(--mut)}
 .pill.k{color:var(--red);font-weight:700}
 .pill.r{color:var(--red)}
-.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px}
 details{border-top:1px solid var(--rule);padding:10px 0}
+details p{font:16px/1.55 "Source Serif 4",Georgia,serif}
 summary{cursor:pointer;font-weight:700;min-height:32px}
 .small{font-size:14px;color:var(--mut)}
-footer{font-size:14px;color:var(--mut)}
-@media(max-width:860px){.sheet,.cols{grid-template-columns:minmax(0,1fr)}header .wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.row,.axis{grid-template-columns:6.4em minmax(0,1fr) 4.8em;gap:8px}.drow{grid-template-columns:5.6em minmax(0,1fr) 3em}.drow .pill{grid-column:1/4;margin-top:-4px}#zip{font-size:24px}}
-@media(prefers-reduced-motion:no-preference){.bar{transition:width .5s ease}}
+footer{font-size:14px;color:var(--mut);border-top:1px solid var(--ink)}
+@media(max-width:860px){.sheet,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row,.axis{grid-template-columns:6.4em minmax(0,1fr) 4.8em;gap:8px}.drow{grid-template-columns:5.6em minmax(0,1fr) 3em}.drow .pill{grid-column:1/4;margin-top:-4px}#zip{font-size:20px}}
 </style>
 </head>
 <body>
 <header class="band">
 <div class="wrap">
-<div>
-<h1>What is in your tap water, and which filter handles it?</h1>
-<p>Enter a ZIP code to see EPA's measured levels of 29 PFAS "forever chemicals" and lithium for the water systems that serve it, how they compare to federal limits now being rolled back, and the filter certification that matches your results.</p>
-</div>
-<div>
+<div class="mast"><span>Tap Water PFAS Check</span><span>Data: EPA UCMR 5, final release, August 2026</span></div>
+<h1>What&rsquo;s in your tap water?</h1>
+<p class="dek">Type in a ZIP code. You&rsquo;ll see what EPA found in the water systems that serve it, what those chemicals do in the body, and what kind of filter actually handles them.</p>
+<p class="by">By Stone Halpern. Updated Dec. 5, 2026. No sponsors, no affiliate links.</p>
 <form id="f" novalidate>
 <label class="sr" for="zip">ZIP code</label>
 <input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" placeholder="ZIP code" value="">
-<button id="go" type="submit">Check my water</button>
+<button id="go" type="submit">Look up</button>
 </form>
-<div class="exs" id="exs">Try:</div>
-</div>
+<div class="exs" id="exs">Or try:</div>
 </div>
 </header>
 
@@ -154,8 +149,8 @@ footer{font-size:14px;color:var(--mut)}
 </div>
 </main>
 
-<section class="band nat">
-<div class="wrap">
+<section class="band"><div class="wrap nat" style="padding-top:20px">
+<div>
 <h2>The most common PFAS in US tap water have no limit, and no filter certification covers them</h2>
 <p class="small">All 10,313 systems in EPA's final UCMR 5 dataset (samples 2023 to 2025). Our counts reproduce EPA's July 2026 Data Summary exactly.</p>
 <div class="stats" id="stats"></div>
@@ -168,11 +163,12 @@ footer{font-size:14px;color:var(--mut)}
 </div>
 </div>
 </div>
+</div>
 </section>
 
 <section class="band">
 <div class="wrap">
-<h2>How this was built and what it cannot tell you</h2>
+<h2>How this was built, and what it can&rsquo;t tell you</h2>
 <details open><summary>Data and method</summary>
 <p>Source: EPA, Fifth Unregulated Contaminant Monitoring Rule (UCMR 5) Occurrence Data, final release (files dated August 27, 2026): 1,992,001 results from 10,313 systems, plus EPA's list of ZIP codes each system serves and the treatment and PFAS-source answers systems reported. Averages follow EPA's Table 4 method: each sampling point's results (2 for groundwater, 4 for surface water) are averaged with non-detects as zero, and the worst point is shown. As a check, this method returns 662 large systems above a 2024 limit and 474 smaller ones, matching EPA's published 662 and 419 + 55.</p>
 </details>
@@ -182,14 +178,15 @@ footer{font-size:14px;color:var(--mut)}
 <details><summary>Filter recommendations</summary>
 <p>Recommendations name the certification to look for first. Example products were checked against manufacturer performance data sheets and certifier claims (NSF, IAPMO, WQA) in December 2026. Certifications are per model and change: confirm the exact model in the certifier's listing before buying. Older PFOA/PFOS certifications were tested against a 70 ppt benchmark and newer ones against 20 ppt, both well above the 4 ppt federal limit. One widely marketed RO system was left out because its PFOA/PFOS results come from a lab test rather than a certification. This tool has no affiliation with any manufacturer.</p>
 </details>
-<p class="small">Sources: <a href="https://www.epa.gov/dwucmr/occurrence-data-unregulated-contaminant-monitoring-rule">EPA UCMR occurrence data</a> · <a href="https://www.epa.gov/sdwa/proposed-pfoa-and-pfos-compliance-extension-rule">Proposed PFOA/PFOS compliance extension</a> · <a href="https://www.epa.gov/sdwa/proposed-pfas-rescission-rule">Proposed PFAS rescission</a> · <a href="https://www.iarc.who.int/news-events/iarc-monographs-evaluate-the-carcinogenicity-of-perfluorooctanoic-acid-pfoa-and-perfluorooctanesulfonic-acid-pfos">IARC on PFOA and PFOS</a> · <a href="https://www.atsdr.cdc.gov/toxprofiles/tp200-c3.pdf">ATSDR PFAS half-lives</a> · <a href="https://www.epa.gov/system/files/documents/2023-11/ucmr5-technical-fact-sheet-lithium-in-drinking-water.pdf">EPA lithium fact sheet</a> · <a href="https://info.nsf.org/Certified/DWTU/">NSF certified filter listings</a> · <a href="https://pld.iapmo.org/">IAPMO listings</a> · <a href="https://find.wqa.org/find-products">WQA listings</a></p>
+<p class="small">Sources: <a href="https://www.epa.gov/dwucmr/occurrence-data-unregulated-contaminant-monitoring-rule">EPA UCMR occurrence data</a>, <a href="https://www.epa.gov/sdwa/proposed-pfoa-and-pfos-compliance-extension-rule">Proposed PFOA/PFOS compliance extension</a>, <a href="https://www.epa.gov/sdwa/proposed-pfas-rescission-rule">Proposed PFAS rescission</a>, <a href="https://www.iarc.who.int/news-events/iarc-monographs-evaluate-the-carcinogenicity-of-perfluorooctanoic-acid-pfoa-and-perfluorooctanesulfonic-acid-pfos">IARC on PFOA and PFOS</a>, <a href="https://www.atsdr.cdc.gov/toxprofiles/tp200-c3.pdf">ATSDR PFAS half-lives</a>, <a href="https://www.epa.gov/system/files/documents/2023-11/ucmr5-technical-fact-sheet-lithium-in-drinking-water.pdf">EPA lithium fact sheet</a>, <a href="https://info.nsf.org/Certified/DWTU/">NSF certified filter listings</a>, <a href="https://pld.iapmo.org/">IAPMO listings</a>, <a href="https://find.wqa.org/find-products">WQA listings</a></p>
 </div>
 </section>
+<footer class="band"><div class="wrap">Made by Stone Halpern for the AI-Augmented Policy Project, RAND School of Public Policy. Code, data and method: <a href="https://github.com/stoneahalpern-coder/tapwater">github.com/stoneahalpern-coder/tapwater</a>. Not medical advice.</div></footer>
 
 <script>
 {
 const NAT = {"systems":10313,"any_exceed":1136,"pfoa_pfos_exceed":1127,"only_rescinded_exceed":9,"li_over_hrl":2747,"any_pfas":3595};
-const EXAMPLES = [["28401","Wilmington, NC"],["51101","Sioux City, IA"],["90405","Santa Monica, CA"],["29627","Belton, SC"],["10001","New York, NY"]];
+const EXAMPLES = [["28401","Wilmington, N.C."],["51101","Sioux City, Iowa"],["90405","Santa Monica, Calif."],["29627","Belton, S.C."],["10001","New York"]];
 // regulatory status (ppt; lithium in ug/L)
 const KEEP = {PFOA:4, PFOS:4};
 const RESC = {PFHxS:10, PFNA:10, "HFPO-DA":10};
@@ -226,7 +223,7 @@ const fmt = v => v >= 100 ? Math.round(v).toLocaleString() : v >= 10 ? v.toFixed
 const title = s => String(s).toLowerCase().replace(/\b([a-z])/g, m => m.toUpperCase()).replace(/\b(Of|And|The|Wd|Wsa|Cwd|Mwd|Dept)\b/g, m => ({Of:"of",And:"and",The:"the",Wd:"WD",Wsa:"WSA",Cwd:"CWD",Mwd:"MWD",Dept:"Dept"}[m]));
 let SYS = null, ZIPS = null, cur = null;
 
-$("exs").innerHTML = "Try:" + EXAMPLES.map(e => `<button class="ex" type="button" data-z="${e[0]}">${e[0]} ${esc(e[1])}</button>`).join("");
+$("exs").innerHTML = "Or try: " + EXAMPLES.map(e => `<button class="ex" type="button" data-z="${e[0]}">${esc(e[1])}</button>`).join("");
 $("exs").addEventListener("click", e => { const b = e.target.closest(".ex"); if (b) { $("zip").value = b.dataset.z; run(b.dataset.z); } });
 $("f").addEventListener("submit", e => { e.preventDefault(); run($("zip").value.trim()); });
 
@@ -288,7 +285,7 @@ function show(s){
   else v = "No PFAS detected";
   $("verdict").textContent = v;
   const src = s.w.map(w => WT[w] || w).join(", ");
-  $("meta").textContent = `${title(s.n)} (${s.id}) · ${s.s === "L" ? "serves over 10,000 people" : "serves 10,000 or fewer"} · ${src} · ${s.l} sampling point${s.l>1?"s":""}, ${s.y[0]}${s.y[1]!==s.y[0]?"–"+s.y[1]:""}`;
+  $("meta").textContent = `${title(s.n)} (${s.id}), ${s.s === "L" ? "serves over 10,000 people" : "serves 10,000 or fewer"}, ${src}, ${s.l} sampling point${s.l>1?"s":""}, ${s.y[0]}${s.y[1]!==s.y[0]?"–"+s.y[1]:""}`;
 
   const ticks = [1,4,10,100,1000];
   let h = "";
@@ -348,7 +345,7 @@ function recommend(s, rs, li){
     order = liHigh ? ["ro","pitcher","sink"] : ["pitcher2","sink","ro"];
   }
   let h = `<span class="lvl ${cls}">${lvl}</span><h2>${head}</h2><div class="look">${look}</div>`;
-  h += order.map((k, i) => { const p = PRODUCTS[k]; return `<div class="prod${i===0?" best":""}"><h3>${esc(p.n)}<em>${i===0?"Best match":esc(p.t)}</em></h3><p>${esc(p.c)} ${esc(p.w)}</p></div>`; }).join("");
+  h += order.map((k, i) => { const p = PRODUCTS[k]; return `<div class="prod${i===0?" best":""}"><h3>${esc(p.n)}<em>${i===0?"Best fit":esc(p.t)}</em></h3><p>${esc(p.c)} ${esc(p.w)}</p></div>`; }).join("");
   const notes = [];
   if (liHigh) notes.push("Lithium is above EPA's screening level. Only reverse osmosis reliably removes more than half of it, and no filter is certified for lithium.");
   if (s.x.length && shortAny) notes.push("Short-chain PFAS were also found; they exhaust carbon cartridges sooner, so replace on schedule or choose reverse osmosis.");
