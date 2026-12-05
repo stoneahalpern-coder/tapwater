@@ -103,9 +103,27 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 footer{font-size:14px;color:var(--mut);border-top:1px solid var(--ink)}
 @media(max-width:860px){.sheet,.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.row,.axis{grid-template-columns:6.4em minmax(0,1fr) 4.8em;gap:8px}.drow{grid-template-columns:5.6em minmax(0,1fr) 3em}.drow .pill{grid-column:1/4;margin-top:-4px}#zip{font-size:20px}}
+#wave{position:fixed;inset:0;z-index:50;pointer-events:none;visibility:hidden}
+#wave svg{position:absolute;top:0;height:100%;width:160%;left:-160%}
+#wave .w1{fill:light-dark(#1f5f8b,#1c4f75)}
+#wave .w2{fill:light-dark(#3b86b8,#2d6b99);opacity:.9}
+#wave .foam{fill:none;stroke:#fff;stroke-width:.6;opacity:.7}
+#wave p{position:absolute;left:0;right:0;top:46%;margin:0;text-align:center;color:#fff;font:700 clamp(22px,3vw,34px) "Source Serif 4",Georgia,serif;opacity:0}
+#wave.go{visibility:visible}
+#wave.go svg{animation:sweep 1.5s cubic-bezier(.55,.05,.35,1) forwards}
+#wave.go svg.b{animation-delay:.08s}
+#wave.go p{animation:say 1.5s ease forwards}
+@keyframes sweep{0%{transform:translateX(0)}48%,56%{transform:translateX(100%)}100%{transform:translateX(200%)}}
+@keyframes say{0%,30%{opacity:0}42%,62%{opacity:1}75%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#wave{display:none}}
 </style>
 </head>
 <body>
+<div id="wave" aria-hidden="true">
+<svg class="b" viewBox="0 0 160 100" preserveAspectRatio="none"><path class="w2" d="M16 0H146C152 8 140 16 147 25S158 41 149 50S140 66 148 75S157 91 147 100H16C9 92 21 84 14 75S3 59 12 50S23 34 15 25S8 9 16 0Z"/></svg>
+<svg viewBox="0 0 160 100" preserveAspectRatio="none"><path class="w1" d="M20 0H140C147 6 136 14 142 22S153 36 144 45S134 60 142 69S152 85 143 93S139 98 141 100H20C13 94 25 86 18 77S7 62 16 53S27 37 19 28S12 8 20 0Z"/><path class="foam" d="M140 0C147 6 136 14 142 22S153 36 144 45S134 60 142 69S152 85 143 93S139 98 141 100"/></svg>
+<p id="waveTxt"></p>
+</div>
 <header class="band">
 <div class="wrap">
 <div class="mast"><span>Tap Water PFAS Check</span><span>Data: EPA UCMR 5, final release, August 2026</span></div>
@@ -224,8 +242,16 @@ const title = s => String(s).toLowerCase().replace(/\b([a-z])/g, m => m.toUpperC
 let SYS = null, ZIPS = null, cur = null;
 
 $("exs").innerHTML = "Or try: " + EXAMPLES.map(e => `<button class="ex" type="button" data-z="${e[0]}">${esc(e[1])}</button>`).join("");
-$("exs").addEventListener("click", e => { const b = e.target.closest(".ex"); if (b) { $("zip").value = b.dataset.z; run(b.dataset.z); } });
-$("f").addEventListener("submit", e => { e.preventDefault(); run($("zip").value.trim()); });
+$("exs").addEventListener("click", e => { const b = e.target.closest(".ex"); if (b) { $("zip").value = b.dataset.z; wash(b.dataset.z); } });
+function wash(z){
+  const w = $("wave"), quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (quiet || !SYS || !/^\d{5}$/.test(z)) { run(z); return; }
+  $("waveTxt").textContent = "Checking ZIP " + z;
+  w.classList.remove("go"); void w.offsetWidth; w.classList.add("go");
+  setTimeout(() => { run(z); const t = $("status"); if (t.getBoundingClientRect().top > innerHeight * .6) t.scrollIntoView({block:"start"}); }, 760);
+  setTimeout(() => w.classList.remove("go"), 1650);
+}
+$("f").addEventListener("submit", e => { e.preventDefault(); wash($("zip").value.trim()); });
 
 function pos(v, lo, hi){ v = Math.max(lo, Math.min(hi, v)); return 100 * (Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)); }
 
