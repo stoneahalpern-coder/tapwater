@@ -171,6 +171,8 @@ aside .prod.best h3{font-size:18px}
 #go{border-radius:0 12px 12px 0!important}
 html{scroll-behavior:smooth;scroll-padding-top:12px}
 @media(max-width:600px){.brand{font-size:17px;max-width:9em}.burger,.close{width:48px;height:48px}.tabs2{gap:20px}.tabs2 a{font-size:15px}}
+.fresh{padding-left:1.1em;margin:4px 0 12px}
+.fresh li{margin:0 0 8px}
 #wave{position:fixed;inset:0;z-index:50;pointer-events:none;visibility:hidden}
 #wave svg{position:absolute;top:0;height:100%;width:160%;left:-160%}
 #wave .w1{fill:light-dark(#1f5f8b,#1c4f75)}
@@ -293,6 +295,16 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 <h2>How this was built, and what it can&rsquo;t tell you</h2>
 <details open><summary>Data and method</summary>
 <p>Source: EPA, Fifth Unregulated Contaminant Monitoring Rule (UCMR 5) Occurrence Data, final release (files dated August 27, 2026): 1,992,001 results from 10,313 systems, plus EPA's list of ZIP codes each system serves and the treatment and PFAS-source answers systems reported. Averages follow EPA's Table 4 method: each sampling point's results (2 for groundwater, 4 for surface water) are averaged with non-detects as zero, and the worst point is shown. As a check, this method returns 662 large systems above a 2024 limit and 474 smaller ones, matching EPA's published 662 and 419 + 55.</p>
+</details>
+<details><summary>How current the data is</summary>
+<ul class="fresh">
+<li><b>Water test results:</b> samples taken 2023 to 2025, published by EPA in its final dataset in August 2026. Each utility&rsquo;s sampling years are shown with its results. A utility that added treatment since then may be cleaner today.</li>
+<li><b>Federal limits:</b> EPA&rsquo;s PFAS drinking water rule, April 2024.</li>
+<li><b>Rollback status:</b> EPA proposed the changes in May 2026. As of early December 2026 neither proposal is final.</li>
+<li><b>Health information:</b> IARC cancer ratings (2023), EPA health advisories (2022), EPA reviews of PFBA and PFHxA (2022 and 2023), ATSDR data on how long PFAS stay in the body (2021). These are the latest official assessments and trail new research by a few years.</li>
+<li><b>Lithium screening level:</b> EPA fact sheet, November 2023.</li>
+<li><b>Filter certifications:</b> checked December 2026. These change most often, so confirm the exact model before buying.</li>
+</ul>
 </details>
 <details><summary>Limits of the data</summary>
 <p>UCMR 5 results do not determine legal compliance, which uses quarterly running averages from later compliance monitoring. Samples date from 2023 to 2025, so a utility may have added treatment since. ZIP codes list the areas a system serves, not exact boundaries: if several systems appear, check your water bill. Systems serving under 3,300 people were only sampled, and private wells are not covered. Lithium has no federal limit; EPA's 10 parts per billion figure is a non-regulatory screening level.</p>
