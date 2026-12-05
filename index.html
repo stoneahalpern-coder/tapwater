@@ -60,6 +60,8 @@ main .wrap{display:grid;gap:20px}
 .tag b{color:var(--ink)}
 .hl{display:block;color:var(--ink);margin-top:3px;font:15px/1.45 "Source Serif 4",Georgia,serif}
 .axis{display:grid;grid-template-columns:8.2em minmax(0,1fr) 5.6em;gap:10px;font-size:13px;color:var(--mut);padding-top:4px}
+abbr{text-decoration:underline dotted;cursor:help}
+.axis>span:last-child{font-size:12px;line-height:1.1}
 .axis .t{position:relative;height:18px}
 .axis .t span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:12px}
@@ -349,7 +351,7 @@ function show(s){
 
   const ticks = [1,4,10,100,1000];
   let h = "";
-  if (!rs.length) h += `<div class="empty">None of the 29 PFAS were found at or above EPA's reporting levels (2 to 20 ppt) in this system's samples.</div>`;
+  if (!rs.length) h += `<div class="empty">None of the 29 PFAS were found at or above EPA's reporting levels in this system's samples. Those levels are 2 to 20 parts per trillion (ppt), about 2 to 20 drops in 20 Olympic swimming pools.</div>`;
   for (const [c, [avg, mx, nd, n]] of rs) {
     const a = avg ?? mx, cls = status(c, a);
     const lim0 = KEEP[c] ?? RESC[c] ?? REF[c], lim = lim0 && lim0 <= 2000 ? lim0 : null;
@@ -363,9 +365,9 @@ function show(s){
     tag = esc(tag) + `<span class="hl">${esc(HEALTH[c] || "Few health studies exist for this compound.")}</span>`;
     h += `<details class="row"><summary><div class="nm">${esc(c)}<small>${esc(DESC[c] || "PFAS")}</small></div>
       <div class="track"><div class="bar ${cls}" style="width:${pos(a,1,2000).toFixed(1)}%"></div><div class="mx" style="left:${pos(mx,1,2000).toFixed(1)}%"></div>${lim ? `<div class="lim" style="left:${pos(lim,1,2000).toFixed(1)}%"></div>` : ""}</div>
-      <div class="val">${fmt(a)} ppt<small>${nd} of ${n} detected</small></div></summary><div class="tag">${tag}</div></details>`;
+      <div class="val">${fmt(a)} <abbr title="parts per trillion">ppt</abbr><small>${nd} of ${n} detected</small></div></summary><div class="tag">${tag}</div></details>`;
   }
-  if (rs.length) h += `<div class="axis"><span></span><div class="t">${ticks.map(t => `<span style="left:${pos(t,1,2000)}%">${t}</span>`).join("")}</div><span>ppt</span></div>`;
+  if (rs.length) h += `<div class="axis"><span></span><div class="t">${ticks.map(t => `<span style="left:${pos(t,1,2000)}%">${t}</span>`).join("")}</div><span>parts per trillion</span></div>`;
   if (s.hi != null && s.hi >= .1) h += `<p class="small">Hazard Index (PFHxS, PFNA, GenX, PFBS mixture): ${s.hi.toFixed(2)} against a 2024 limit of 1.0${s.x.includes("HI") ? ", exceeded" : ""}.</p>`;
   if (li) {
     const la = (li[0] ?? li[1]) / 1000, lm = li[1] / 1000;
