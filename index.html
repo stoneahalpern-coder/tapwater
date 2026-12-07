@@ -188,7 +188,10 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 @keyframes sweep{0%{transform:translateX(0)}48%,56%{transform:translateX(100%)}100%{transform:translateX(200%)}}
 @keyframes say{0%,30%{opacity:0}42%,62%{opacity:1}75%,100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#wave{display:none}}
-#bubbles{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#bubbles{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:.55}
+.syslist{margin:8px 0 0;padding-left:1.1em;color:var(--ink)}
+.syslist li{margin:2px 0}
+@media(max-width:600px){.val small{white-space:normal;line-height:1.2}}
 .bub{position:absolute;bottom:-80px;border-radius:50%;background:radial-gradient(circle at 32% 30%,rgb(255 255 255 / .9) 0 12%,rgb(160 205 235 / .35) 40%,rgb(90 160 210 / .18) 100%);box-shadow:inset 0 0 0 1px rgb(90 160 210 / .45);animation:rise var(--d,7s) ease-in forwards}
 @keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:1}35%{transform:translate(var(--sx),-35vh)}65%{transform:translate(calc(var(--sx) * -1),-70vh)}90%{opacity:1}100%{transform:translate(0,calc(-100vh - 120px));opacity:0}}
 @media(prefers-reduced-motion:reduce){#bubbles{display:none}}
@@ -241,8 +244,10 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 <div>
 <p class="verdict" id="verdict"></p>
 <p class="meta" id="meta"></p>
+<p class="small" id="cav" style="margin:-8px 0 14px" hidden></p>
 <p class="hint" style="margin:0 0 8px">Tap a chemical to see its limit and what it does in the body. Levels are in ppt, parts per trillion: 1 ppt is about one drop in 20 Olympic swimming pools.</p>
 <div class="chart" id="chart"></div>
+<p class="small" id="legend1" style="margin:10px 0 0">Bar: average at the worst sampling point &middot; Black tick: highest single sample &middot; Dotted line: federal limit</p>
 <details class="more"><summary>How to read this chart</summary>
 <div class="key">
 <span><i style="background:var(--red)"></i>Above a limit EPA proposes to keep (PFOA, PFOS)</span>
@@ -393,10 +398,10 @@ const spy = new IntersectionObserver(es => { for (const en of es) if (en.isInter
 ["check","mission","why","how"].forEach(id => { const el = $(id); if (el) spy.observe(el); });
 function wash(z){
   const w = $("wave"), quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (quiet || !SYS || !/^\d{5}$/.test(z)) { run(z); return; }
+  if (quiet || !SYS || !/^\d{5}$/.test(z)) { run(z); if (SYS) $("status").scrollIntoView({block:"start"}); return; }
   $("waveTxt").textContent = "Checking ZIP " + z;
   w.classList.remove("go"); void w.offsetWidth; w.classList.add("go");
-  setTimeout(() => { run(z); const t = $("status"); if (t.getBoundingClientRect().top > innerHeight * .6) t.scrollIntoView({block:"start"}); }, 760);
+  setTimeout(() => { run(z); $("status").scrollIntoView({block:"start"}); }, 760);
   setTimeout(() => w.classList.remove("go"), 1650);
 }
 $("f").addEventListener("submit", e => { e.preventDefault(); wash($("zip").value.trim()); });
@@ -426,7 +431,8 @@ function run(z){
     return;
   }
   const list = ids.map(i => SYS.get(i)).sort((a, b) => (b.x.length - a.x.length) || (a.s === b.s ? 0 : a.s === "L" ? -1 : 1) || a.n.localeCompare(b.n));
-  $("status").textContent = list.length > 1 ? `${list.length} water systems list ZIP ${z} in their service area. Pick the one named on your water bill.` : `One water system lists ZIP ${z} in its service area.`;
+  const sum = s => s.x.length ? "above a federal limit" : Object.keys(s.r).some(k => k !== "lithium") ? "PFAS found, below federal limits" : "no PFAS found";
+  $("status").innerHTML = list.length > 1 ? `${list.length} water systems serve parts of ZIP ${esc(z)}, and their results differ. Check the name on your water bill:<ul class="syslist">${list.map(s => `<li><b>${esc(title(s.n))}</b>: ${sum(s)}</li>`).join("")}</ul>` : `One water system serves ZIP ${esc(z)}.`;
   $("tabs").innerHTML = list.length > 1 ? list.map((s, i) => {
     const pf = Object.keys(s.r).some(k => k !== "lithium");
     return `<button class="tab" role="tab" type="button" aria-selected="${i===0}" data-id="${esc(s.id)}"><span class="dot ${s.x.length ? "x" : pf ? "" : "n"}"></span>${esc(title(s.n))}</button>`;
@@ -453,11 +459,14 @@ function show(s){
   const li = s.r.lithium;
   const keepX = s.x.filter(c => c in KEEP), rescX = s.x.filter(c => !(c in KEEP));
   let v;
-  if (keepX.length) v = `${keepX.join(" and ")} above the federal limit of 4 ppt`;
-  else if (rescX.length) v = `Above a 2024 PFAS limit that EPA now proposes to repeal`;
+  if (keepX.length) v = `${keepX.join(" and ")} averaged above the 4 ppt federal limit in EPA testing`;
+  else if (rescX.length) v = `Averaged above a 2024 PFAS limit that EPA now proposes to repeal`;
   else if (rs.length) v = `${rs.length} PFAS detected, all below federal limits`;
   else v = "No PFAS detected";
   $("verdict").textContent = v;
+  $("cav").hidden = !s.x.length;
+  $("cav").textContent = `Based on EPA's ${s.y[0]}${s.y[1]!==s.y[0]?"–"+s.y[1]:""} tests at this system's worst sampling point. It is not a legal violation: compliance is judged later on a running yearly average.`;
+  $("legend1").hidden = !Object.keys(s.r).length;
   const src = s.w.map(w => WT[w] || w).join(", ");
   $("meta").textContent = `${title(s.n)} (${s.id}), ${s.s === "L" ? "serves over 10,000 people" : "serves 10,000 or fewer"}, ${src}, ${s.l} sampling point${s.l>1?"s":""}, ${s.y[0]}${s.y[1]!==s.y[0]?"–"+s.y[1]:""}`;
 
@@ -516,7 +525,7 @@ function recommend(s, rs, li){
   }
   let h = `<span class="lvl ${cls}">${lvl}</span><h2>${head}</h2><div class="look">${look}</div>`;
   const TYPES = {
-    ro:{h:"Reverse osmosis",cert:"NSF/ANSI 58",why:"Removes the widest range, including short-chain PFAS and lithium.",p:["ro","ro2"]},
+    ro:{h:"Reverse osmosis",cert:"NSF/ANSI 58",why:"The best choice for the widest range, including short-chain PFAS and lithium, though no certification tests it for those yet.",p:["ro","ro2"]},
     sink:{h:"Under-sink carbon filter",cert:"NSF/ANSI 53 with a PFOA/PFOS claim",why:"Filters one tap without wasting water.",p:["sink"]},
     pitcher:{h:"Filter pitcher",cert:"NSF/ANSI 53 with a PFAS or lead claim",why:"Cheapest start, nothing to install.",p:(s.x.length || det.length) ? ["pitcher","pitcher2"] : ["pitcher2","pitcher"]}
   };
@@ -563,7 +572,7 @@ function bubbles(){
   for (let i = 0; i < 3; i++) {
     const b = document.createElement("span"), size = 26 + Math.random() * 38;
     b.className = "bub";
-    b.style.cssText = `width:${size}px;height:${size}px;left:${10 + i * 30 + Math.random() * 18}%;--d:${6 + Math.random() * 2.5}s;--sx:${(Math.random() * 40 - 20).toFixed(0)}px;animation-delay:${(i * .45).toFixed(2)}s`;
+    b.style.cssText = `width:${size}px;height:${size}px;left:${(i === 1 || (i === 2 && Math.random() < .5)) ? 91 + Math.random() * 5 : 1 + Math.random() * 5}%;--d:${6 + Math.random() * 2.5}s;--sx:${(Math.random() * 40 - 20).toFixed(0)}px;animation-delay:${(i * .45).toFixed(2)}s`;
     b.addEventListener("animationend", () => b.remove());
     box.appendChild(b);
   }
