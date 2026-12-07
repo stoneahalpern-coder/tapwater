@@ -102,7 +102,7 @@ section h3{font-size:16px}
 details{border-top:1px solid var(--rule);padding:10px 0}
 details p{font:16px/1.55 "Outfit",system-ui,sans-serif}
 summary{cursor:pointer;font-weight:700;min-height:32px}
-.small{font-size:14px;color:var(--mut)}
+.small{font-size:15px;color:var(--mut)}
 footer{font-size:14px;color:var(--mut);border-top:1px solid var(--ink)}
 @media(max-width:860px){.sheet,.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.row,.axis{grid-template-columns:6.4em minmax(0,1fr) 4.8em;gap:8px}.drow{grid-template-columns:5.6em minmax(0,1fr) 3em}.drow .pill{grid-column:1/4;margin-top:-4px}#zip{font-size:20px}}
@@ -224,6 +224,7 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 .cp.b{color:var(--blue)}
 .crow p{margin:0 0 12px;font-size:15px;color:var(--mut)}
 @media(max-width:600px){.crow>summary{grid-template-columns:1fr auto 7.5em;gap:8px}}
+.plain{font-weight:400;font-size:16px;color:var(--mut);margin-top:-4px}
 </style>
 </head>
 <body>
@@ -248,7 +249,8 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 <nav class="tabs2" aria-label="Sections"><a href="#check" class="on">Check your water</a><a href="#why">Why it matters</a><a href="#map">Map</a><a href="#how">How it&rsquo;s built</a><a href="#mission">Mission</a></nav>
 <div id="hero">
 <h1>What&rsquo;s in your tap water?</h1>
-<p class="dek">Enter your ZIP. See what&rsquo;s in your water, what it does to your health, and which filter removes it.</p>
+<p class="dek">Type your ZIP code. See which &ldquo;forever chemicals&rdquo; were found in your tap water and which filter can help.</p>
+<p class="sub plain">Forever chemicals (PFAS) are man-made chemicals that don&rsquo;t break down. Some are linked to cancer.</p>
 <p class="sub">Free. No sponsors, no ads, no affiliate links.</p>
 <p class="by">By Stone Halpern</p>
 <form id="f" novalidate>
@@ -274,7 +276,7 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 </div>
 <aside id="rec" aria-live="polite"></aside>
 </div>
-<details class="more big" id="lensWrap" hidden><summary>What EPA&rsquo;s rollback changes here</summary>
+<details class="more big" id="lensWrap" hidden><summary>What EPA&rsquo;s planned changes mean here</summary>
 <div class="lens" id="lens"></div>
 </details>
 </div>
@@ -284,12 +286,12 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 
 <section class="band" id="why"><div class="wrap nat" style="padding-top:20px">
 <div>
-<h2>The most common PFAS have no limit, and no filter is certified for them</h2>
+<h2>The most common forever chemicals have no limit, and no home filter is tested for them</h2>
 <p class="small">EPA tests of 10,313 water systems, 2023 to 2025.</p>
 <div class="stats" id="stats"></div>
 <div id="map" style="scroll-margin-top:12px">
 <h3>State by state</h3>
-<div class="mtog" role="group" aria-label="Map shows"><button type="button" data-m="gap" aria-pressed="true">PFAS no filter is certified for</button><button type="button" data-m="over" aria-pressed="false">Over a federal limit</button></div>
+<div class="mtog" role="group" aria-label="Map shows"><button type="button" data-m="gap" aria-pressed="true">Chemicals no filter is tested for</button><button type="button" data-m="over" aria-pressed="false">Over a federal limit</button></div>
 <div class="map" id="tiles" aria-label="Map of states"></div>
 <div class="mleg" id="mleg"></div>
 <p id="mapInfo">Tap a state.</p>
@@ -301,8 +303,8 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 <div id="det"></div>
 <div>
 <h3>Why it matters</h3>
-<p>The top three (PFPeA, PFBA, PFHxA) have no federal limit and no filter certification. Carbon filters lose them first. Reverse osmosis removes them, but nothing certifies it.</p>
-<p>EPA&rsquo;s proposal gives 1,127 systems over the PFOA or PFOS limit until 2031 to fix it. Until then, a home filter is the fix.</p>
+<p>The three found most often (PFPeA, PFBA, PFHxA) have no federal limit, and no home filter is tested for them. Regular filters stop catching them first. Reverse osmosis filters remove them, but no test confirms it.</p>
+<p>EPA&rsquo;s plan gives 1,127 water systems over the PFOA or PFOS limit until 2031 to fix it. Until then, a home filter is the way to protect yourself.</p>
 </div>
 </div>
 </details>
@@ -385,26 +387,26 @@ const SHORT = new Set(["PFBA","PFPeA","PFHxA","PFHpA","PFBS","PFPeS","PFMPA","PF
 const DESC = {PFOA:"long-chain, C8",PFOS:"long-chain, C8",PFHxS:"long-chain, C6 sulfonate",PFNA:"long-chain, C9","HFPO-DA":"GenX replacement",PFBS:"short-chain, C4",PFBA:"short-chain, C4",PFPeA:"short-chain, C5",PFHxA:"short-chain, C6",PFHpA:"short-chain, C7",PFDA:"long-chain, C10","6:2 FTS":"fluorotelomer",PFPeS:"short-chain, C5",lithium:"metal"};
 // Health notes: EPA 2022 health advisories and 2024 rule, IARC Monograph 135 (2023), EPA IRIS reviews, ATSDR toxicological profile (half-lives).
 const HEALTH = {
- PFOA:"The WHO cancer agency rates it as causing cancer in people (kidney and testicular). Human studies link it to immune, heart and birth-weight effects. Stays in your body about 2 to 8 years.",
- PFOS:"Rated possibly cancer-causing by the WHO cancer agency. Human studies link it to immune, heart and birth-weight effects. Stays in your body about 3 to 7 years.",
- PFHxS:"Animal studies show liver and developmental effects. One of the slowest to leave the body: about 5 to 15 years.",
- PFNA:"Animal studies show liver and developmental effects. Stays in your body about 2.5 to 4 years.",
- "HFPO-DA":"Animal studies link GenX to liver, kidney, immune and developmental effects, and to cancer.",
- PFBS:"Animal studies link it to thyroid, reproductive and developmental effects. Leaves the body in about a month.",
- PFBA:"EPA found developmental, thyroid and liver effects in animal studies. Leaves the body in about 3 days.",
- PFHxA:"EPA reviewed liver, developmental and kidney effects in animal studies. Leaves the body in about 1 to 2 months.",
- PFHpA:"Animal studies show liver effects. Leaves the body in about 1 to 2 months.",
- PFDA:"Animal studies show liver and developmental effects.",
- lithium:"At medication doses, about 1,000 times EPA's screening level, lithium can affect the thyroid, kidneys and nervous system. EPA has not found effects at tap water levels."
+ PFOA:"The World Health Organization's cancer agency says it causes cancer in people (kidney and testicular). Also linked to a weaker immune system, heart problems and lower birth weight. Stays in your body 2 to 8 years.",
+ PFOS:"The World Health Organization's cancer agency says it may cause cancer. Linked to a weaker immune system, heart problems and lower birth weight. Stays in your body 3 to 7 years.",
+ PFHxS:"In animal tests it harmed the liver and growing babies. One of the slowest to leave your body: 5 to 15 years.",
+ PFNA:"In animal tests it harmed the liver and growing babies. Stays in your body 2.5 to 4 years.",
+ "HFPO-DA":"Also called GenX. In animal tests it harmed the liver, kidneys, immune system and growing babies, and was linked to cancer.",
+ PFBS:"In animal tests it affected the thyroid, fertility and growing babies. Leaves your body in about a month.",
+ PFBA:"In animal tests EPA found harm to the thyroid, liver and growing babies. Leaves your body in about 3 days.",
+ PFHxA:"In animal tests EPA found harm to the liver, kidneys and growing babies. Leaves your body in 1 to 2 months.",
+ PFHpA:"In animal tests it harmed the liver. Leaves your body in 1 to 2 months.",
+ PFDA:"In animal tests it harmed the liver and growing babies.",
+ lithium:"At medicine doses, about 1,000 times higher, lithium can affect the thyroid, kidneys and nerves. EPA has not found harm at tap water levels."
 };
 const TREAT = {GAC:"granular activated carbon",IEX:"ion exchange",NRO:"reverse osmosis or nanofiltration",PAC:"powdered carbon",MFL:"membrane filtration",OZN:"ozone",BAC:"biological carbon",UVL:"UV light",OTH:"other treatment"};
 const SRC = {MB:"military base",FT:"firefighting training",AO:"airport",CW:"car wash or laundry",PS:"fire and rescue",WM:"waste management",HW:"hazardous waste",UW:"injection well",SC:"solid waste",MF:"manufacturing",FP:"food packaging",TA:"textiles",PP:"paper",CC:"chemical plant",PR:"plastics",MM:"machinery",CE:"electronics",FM:"metal products",PC:"petroleum",FF:"furniture",OG:"oil and gas",UT:"sewage or utilities",CT:"construction",OT:"other"};
 const WT = {GW:"groundwater",SW:"surface water",GU:"groundwater under surface influence",MX:"mixed sources"};
 const PRODUCTS = {
- pitcher:{t:"Pitcher",n:"Culligan with ZeroWater 10 Cup Pitcher (ZEROP10)",u:"https://shop.culligan.com/products/10-cup-zerowater-pitcher",c:"Certified for Total PFAS (7 types) and lead.",w:"Cheapest start. Wears out faster in hard water."},
- pitcher2:{t:"Pitcher",n:"Brita Elite filter (OB06)",u:"https://www.brita.com/products/elite-filter/",c:"Certified for PFOA, PFOS and lead. The regular Brita filter is not.",w:"Long-lasting cartridge."},
- sink:{t:"Under-sink carbon",n:"Aquasana Claryum 2-Stage (AQ-6200)",u:"https://www.aquasana.com/under-sink-water-filters/claryum-2-stage-AQ_6200_M.html",c:"Certified for PFOA, PFOS and lead.",w:"Filters one tap, wastes no water."},
- ro:{t:"Reverse osmosis",n:"Aquasana HealthShield Reverse Osmosis (AQ-HSRO800)",u:"https://www.aquasana.com/reverse-osmosis-water-filters/healthshield-reverse-osmosis/brushed-nickel-100404428.html",c:"Certified reverse osmosis. Check its data sheet for which PFAS claims are certified.",w:"Also removes short-chain PFAS and lithium. Wastes some water."}
+ pitcher:{t:"Pitcher",n:"Culligan with ZeroWater 10 Cup Pitcher (ZEROP10)",u:"https://shop.culligan.com/products/10-cup-zerowater-pitcher",c:"Tested to remove 7 forever chemicals and lead.",w:"Cheapest way to start. Filters wear out faster in hard water."},
+ pitcher2:{t:"Pitcher",n:"Brita Elite filter (OB06)",u:"https://www.brita.com/products/elite-filter/",c:"Tested to remove PFOA, PFOS and lead. The regular Brita filter is not.",w:"Filter lasts a long time."},
+ sink:{t:"Under the sink",n:"Aquasana Claryum 2-Stage (AQ-6200)",u:"https://www.aquasana.com/under-sink-water-filters/claryum-2-stage-AQ_6200_M.html",c:"Tested to remove PFOA, PFOS and lead.",w:"Fits under the sink and filters one faucet."},
+ ro:{t:"Reverse osmosis",n:"Aquasana HealthShield Reverse Osmosis (AQ-HSRO800)",u:"https://www.aquasana.com/reverse-osmosis-water-filters/healthshield-reverse-osmosis/brushed-nickel-100404428.html",c:"Reverse osmosis (RO): pushes water through a very fine screen. Check the product sheet for which forever chemicals it is tested on.",w:"Also removes the chemicals other filters miss, and lithium. Sends some water down the drain."}
 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -485,10 +487,10 @@ function show(s){
   const li = s.r.lithium;
   const keepX = s.x.filter(c => c in KEEP), rescX = s.x.filter(c => !(c in KEEP));
   let v;
-  if (keepX.length) v = `${keepX.join(" and ")} over the 4 ppt limit`;
-  else if (rescX.length) v = `Over a PFAS limit EPA wants to repeal`;
-  else if (rs.length) v = `${rs.length} PFAS found, all below limits`;
-  else v = "No PFAS found";
+  if (keepX.length) v = `Above the federal limit for ${keepX.join(" and ")}`;
+  else if (rescX.length) v = `Above a federal limit that EPA plans to drop`;
+  else if (rs.length) v = `Forever chemicals found, but below federal limits`;
+  else v = "No forever chemicals found";
   $("verdict").textContent = v;
   const src = s.w.map(w => WT[w] || w).join(", ");
   $("meta").textContent = `${title(s.n)} · ${s.s === "L" ? "over 10,000 people" : "10,000 people or fewer"} · tested ${s.y[0]}${s.y[1]!==s.y[0]?"–"+s.y[1]:""}`;
@@ -498,32 +500,32 @@ function show(s){
   const unc = rs.filter(([c]) => !TOTAL.has(c)).reduce((t, [, v]) => t + val(v), 0);
   const tot = cov + unc, pu = tot ? Math.round(100 * unc / tot) : 0;
   let h = "";
-  if (!rs.length) h += `<div class="empty">None of the 29 PFAS EPA tested for were found.</div>`;
+  if (!rs.length) h += `<div class="empty">EPA tested for 29 forever chemicals here and found none.</div>`;
   else {
-    const line = unc === 0 ? "Certified filters are tested for all of the PFAS found here."
-      : cov === 0 ? "No filter is certified for any of the PFAS found here."
-      : `${pu}% of the PFAS in your water isn't covered by any filter certification.`;
+    const line = unc === 0 ? "Home filters are tested to remove every forever chemical found here."
+      : cov === 0 ? "No home filter is tested to remove any of the forever chemicals found here."
+      : `${pu}% of the forever chemicals in your water are ones no home filter is tested to remove.`;
     h += `<p class="gline">${esc(line)}</p>
       <div class="gbar" role="img" aria-label="${esc(line)}"><div class="gc" style="width:${(100*cov/tot).toFixed(1)}%"></div><div class="gu" style="width:${(100*unc/tot).toFixed(1)}%"></div></div>
-      <div class="gkey"><span><i class="gc"></i>Covered by certified filters: <b>${fmt(cov)} ppt</b></span><span><i class="gu"></i>No filter certified: <b>${fmt(unc)} ppt</b></span></div>`;
+      <div class="gkey"><span><i class="gc"></i>Filters are tested for these: <b>${fmt(cov)} ppt</b></span><span><i class="gu"></i>No filter is tested for these: <b>${fmt(unc)} ppt</b></span></div>`;
   }
   const pill = c => { const a = val(s.r[c]), lim = KEEP[c] ?? RESC[c];
     if (lim == null) return ["n", "No limit"];
     return status(c, a) === "b" ? ["b", "Below the limit"] : ["x", "Over the limit"]; };
   let rows = rs.map(([c, v]) => { const [k, l] = pill(c);
     const lim = KEEP[c] ?? RESC[c];
-    const why = [lim != null ? `Federal limit ${lim} ppt${c in RESC ? ", which EPA wants to repeal" : ""}.` : "No federal limit.", TOTAL.has(c) ? "Certified filters are tested for it." : "No filter is certified for it."].join(" ");
-    return `<details class="crow"><summary><span class="cn">${esc(c)}</span><span class="cv">${fmt(val(v))} ppt</span><span class="cp ${k}">${l}</span></summary><p>${esc(why)} ${esc(HEALTH[c] || "Few health studies exist for this compound.")}</p></details>`; }).join("");
+    const why = [lim != null ? `Federal limit: ${lim} ppt${c in RESC ? " (EPA plans to drop it)" : ""}.` : "No federal limit.", TOTAL.has(c) ? "Home filters are tested to remove it." : "No home filter is tested to remove it."].join(" ");
+    return `<details class="crow"><summary><span class="cn">${esc(c)}</span><span class="cv">${fmt(val(v))} ppt</span><span class="cp ${k}">${l}</span></summary><p>${esc(why)} ${esc(HEALTH[c] || "Few health studies exist for this one.")}</p></details>`; }).join("");
   if (li) {
     const la = (li[0] ?? li[1]) / 1000;
-    rows += `<details class="crow"><summary><span class="cn">Lithium</span><span class="cv">${fmt(la)} ppb</span><span class="cp ${la >= 10 ? "x" : "n"}">${la >= 10 ? "Above EPA's flag" : "Below EPA's flag"}</span></summary><p>Not PFAS; mostly natural. ppb = parts per billion. No federal limit; EPA flags 10 ppb. ${esc(HEALTH.lithium)}</p></details>`;
+    rows += `<details class="crow"><summary><span class="cn">Lithium</span><span class="cv">${fmt(la)} ppb</span><span class="cp ${la >= 10 ? "x" : "n"}">${la >= 10 ? "Higher than EPA likes" : "Normal"}</span></summary><p>Not a forever chemical. It is a metal that is mostly natural. ppb = parts per billion. There is no federal limit, but EPA flags anything over 10 ppb. ${esc(HEALTH.lithium)}</p></details>`;
   }
   const extra = [];
-  if (s.hi != null && s.hi >= .1) extra.push(`PFAS mixture score: ${s.hi.toFixed(2)} (limit 1.0${s.x.includes("HI") ? ", exceeded" : ""}).`);
-  if (s.t.length) extra.push(`Treatment in place: ${s.t.map(t => TREAT[t] || t).join(", ")}.`);
-  if (s.src.length) extra.push(`Possible PFAS sources: ${s.src.map(c => SRC[c] || c).join(", ")}.`);
-  extra.push("ppt = parts per trillion, about one drop in 20 Olympic pools. Levels are EPA-method averages, 2023 to 2025.");
-  if (rows) h += `<details class="more each"><summary>See each chemical (${rs.length + (li ? 1 : 0)})</summary>${rows}<p class="small">${esc(extra.join(" "))}</p></details>`;
+  if (s.hi != null && s.hi >= .1) extra.push(`Combined score for four of these chemicals: ${s.hi.toFixed(2)} (limit 1.0${s.x.includes("HI") ? ", over the limit" : ""}).`);
+  if (s.t.length) extra.push(`Your utility already treats for: ${s.t.map(t => TREAT[t] || t).join(", ")}.`);
+  if (s.src.length) extra.push(`Possible sources nearby: ${s.src.map(c => SRC[c] || c).join(", ")}.`);
+  extra.push("ppt = parts per trillion, about one drop in 20 Olympic swimming pools. Numbers are averages from EPA tests, 2023 to 2025.");
+  if (rows) h += `<details class="more each"><summary>See each chemical and what it does (${rs.length + (li ? 1 : 0)})</summary>${rows}<p class="small">${esc(extra.join(" "))}</p></details>`;
   $("chart").innerHTML = h;
   recommend(s, rs, li);
   lens(s, keepX, rescX);
@@ -538,26 +540,26 @@ function recommend(s, rs, li){
   if (s.x.length) {
     lvl = "Filter recommended"; cls = "hi";
     head = "Filter your drinking water now";
-    look = `Look for <b>NSF/ANSI 53 or 58</b> with a <b>PFAS</b> claim.`;
+    look = `When you shop, look for a filter labeled <b>NSF 53</b> or <b>NSF 58</b> that says it reduces <b>PFAS</b>.`;
     order = shortAny || liHigh ? ["ro","sink","pitcher"] : ["sink","ro","pitcher"];
   } else if (det.length) {
     lvl = "Optional"; cls = "md";
-    head = shortOnly ? "Found PFAS that most filters miss" : "Below limits. A filter cuts them further";
-    look = shortOnly ? `No filter is certified for these. <b>Reverse osmosis</b> removes them.` : `Look for <b>NSF/ANSI 53</b> with a <b>PFAS</b> claim.`;
+    head = shortOnly ? "These are chemicals most filters miss" : "Below the limits. A filter can lower them more";
+    look = shortOnly ? `No filter is tested for these. A <b>reverse osmosis</b> (RO) filter, which pushes water through a very fine screen, removes them.` : `Look for a filter labeled <b>NSF 53</b> that says it reduces <b>PFAS</b>.`;
     order = shortOnly ? ["ro","sink","pitcher"] : ["pitcher","sink","ro"];
   } else {
-    lvl = "Not needed for PFAS"; cls = "lo";
-    head = "No filter needed for PFAS";
-    look = `Older home? Lead from your pipes isn't in this data. Look for <b>NSF/ANSI 53</b> with a <b>lead</b> claim.`;
+    lvl = "No filter needed"; cls = "lo";
+    head = "No filter needed for forever chemicals";
+    look = `Older home? Lead from your own pipes isn't in this data. Look for a filter labeled <b>NSF 53</b> that says it reduces <b>lead</b>.`;
     order = liHigh ? ["ro","pitcher","sink"] : ["pitcher2","sink","ro"];
   }
   let h = `<span class="lvl ${cls}">${lvl}</span><h2>${head}</h2><div class="look">${look}</div>`;
   const card = (k, i) => { const p = PRODUCTS[k]; return `<div class="prod${i===0?" best":""}"><h3>${esc(p.n)}<em>${i===0?"Best fit":esc(p.t)}</em></h3><p>${esc(p.c)} ${esc(p.w)}</p><a class="buy" href="${esc(p.u)}" target="_blank" rel="noopener">View on maker&rsquo;s site</a></div>`; };
-  h += card(order[0], 0) + `<details class="more"><summary>Other certified options</summary>${order.slice(1).map((k, i) => card(k, i + 1)).join("")}</details>`;
+  h += card(order[0], 0) + `<details class="more"><summary>Other tested filters</summary>${order.slice(1).map((k, i) => card(k, i + 1)).join("")}</details>`;
   const notes = [];
-  if (liHigh) notes.push("Lithium is high. Only reverse osmosis removes much of it.");
-  if (s.x.length && shortAny) notes.push("Short-chain PFAS wear out carbon filters faster. Replace on time.");
-  notes.push("Confirm the exact model is certified before buying.");
+  if (liHigh) notes.push("Lithium is high. Only a reverse osmosis filter removes much of it.");
+  if (s.x.length && shortAny) notes.push("Some of these chemicals wear out filters faster. Change the filter on time.");
+  notes.push("Before you buy, check that the exact model number is the one that was tested.");
   h += `<details class="more"><summary>Before you buy</summary>${notes.map(n => `<p class="note small">${esc(n)}</p>`).join("")}</details>`;
   $("rec").innerHTML = h;
 }
@@ -565,15 +567,15 @@ function recommend(s, rs, li){
 function lens(s, keepX, rescX){
   const out = [];
   if (keepX.length) {
-    out.push(["2024 rule", `Must get ${keepX.join(" and ")} under 4 ppt by 2029.`]);
-    out.push(["Under EPA's May 2026 proposal", "Same limit, but the deadline can slip to 2031."]);
+    out.push(["Under the 2024 rule", `Your utility must get ${keepX.join(" and ")} under 4 ppt by 2029.`]);
+    out.push(["Under EPA's plan", "Same limit, but your utility could wait until 2031."]);
   }
-  if (rescX.length) out.push([keepX.length ? "Limits proposed for repeal" : "EPA's 2026 proposal", `The ${rescX.map(c => c === "HI" ? "mixture" : c).join(" and ")} limit${rescX.length>1?"s go":" goes"} away. No action required.`]);
+  if (rescX.length) out.push([keepX.length ? "Limits proposed for repeal" : "Under EPA's plan", `The ${rescX.map(c => c === "HI" ? "combined" : c).join(" and ")} limit${rescX.length>1?"s":""} would be dropped. Your utility would not have to fix it.`]);
   if (!keepX.length && !rescX.length) {
     const any = Object.keys(s.r).some(k => k !== "lithium");
-    out.push(["Under both rules", any ? "Below every limit. No change here." : "No PFAS found. No change here."]);
+    out.push(["Under both rules", any ? "Your water is below every limit, so nothing changes." : "No forever chemicals found, so nothing changes."]);
   }
-  out.push(["Status", "Proposed, not final yet."]);
+  out.push(["Status", "EPA has proposed this. It is not final yet."]);
   $("lens").innerHTML = out.map(o => `<div><h3>${esc(o[0])}</h3><p>${esc(o[1])}</p></div>`).join("");
   $("lensWrap").hidden = false;
 }
@@ -621,18 +623,18 @@ function drawMap(){
 function info(){
   if (!PICK) { $("mapInfo").textContent = "Tap a state."; return; }
   const d = STS[PICK] || {n:0, gap:0, over:0}, pc = x => d.n ? Math.round(100 * x / d.n) : 0;
-  $("mapInfo").innerHTML = `<b>${esc(SN[PICK])}:</b> ${d.gap.toLocaleString()} of ${d.n.toLocaleString()} tested systems (${pc(d.gap)}%) have PFAS no filter is certified for. ${d.over.toLocaleString()} (${pc(d.over)}%) are over a federal limit.`;
+  $("mapInfo").innerHTML = `<b>${esc(SN[PICK])}:</b> ${d.gap.toLocaleString()} of ${d.n.toLocaleString()} tested systems (${pc(d.gap)}%) have a chemical no home filter is tested for. ${d.over.toLocaleString()} (${pc(d.over)}%) are over a federal limit.`;
 }
 $("tiles").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; PICK = b.dataset.s; drawMap(); });
 document.querySelector(".mtog").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; MAPM = b.dataset.m; document.querySelectorAll(".mtog button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawMap(); });
 
 // national panel
-$("stats").innerHTML = [[NAT.any_pfas.toLocaleString(),"systems with PFAS"],["82%","of them have a PFAS no filter is certified for"],[NAT.any_exceed.toLocaleString(),"over a federal limit"],[NAT.li_over_hrl.toLocaleString(),"with high lithium"]].map(a => `<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join("");
+$("stats").innerHTML = [[NAT.any_pfas.toLocaleString(),"water systems with forever chemicals"],["82%","of them have a chemical no home filter is tested for"],[NAT.any_exceed.toLocaleString(),"over a federal limit"],[NAT.li_over_hrl.toLocaleString(),"with high lithium (a metal)"]].map(a => `<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join("");
 const DET = [["PFPeA",2066],["PFBA",1935],["PFHxA",1807],["PFBS",1707],["PFOS",1352],["PFOA",1305],["PFHxS",1037],["PFHpA",555],["6:2 FTS",183],["PFNA",83],["PFPeS",50],["HFPO-DA",48]];
 const dmax = DET[0][1];
 $("det").innerHTML = `<h3>Systems where each was found</h3>` + DET.map(([c, n]) => {
   const st = c in KEEP ? ["k","Limit"] : c in RESC ? ["r","Limit cut"] : c === "PFBS" ? ["r","Limit cut"] : ["","No limit"];
-  const cert = TOTAL.has(c) ? "" : ", no filter";
+  const cert = TOTAL.has(c) ? "" : ", no filter tested";
   return `<div class="drow"><span>${esc(c)}</span><div class="track"><div class="bar ${st[0]==="k"?"x":st[0]?"r":""}" style="width:${(100*n/dmax).toFixed(1)}%"></div></div><span class="n">${n.toLocaleString()}</span><span class="pill ${st[0]}">${st[1]}${cert}</span></div>`;
 }).join("");
 
