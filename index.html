@@ -562,9 +562,7 @@ function show(s){
   const extra = [];
   if (s.hi != null && s.hi >= .1) extra.push(`${L("Combined score for four of these chemicals", "Puntaje combinado de cuatro de estos químicos")}: ${s.hi.toFixed(2)} (${L("limit", "límite")} 1.0${s.x.includes("HI") ? L(", over the limit", ", sobre el límite") : ""}).`);
   if (s.t.length) extra.push(`${L("Your utility already treats with", "Tu empresa de agua ya usa")}: ${s.t.map(t => (LANG === "es" ? TREAT_ES[t] : TREAT[t]) || t).join(", ")}.`);
-  if (s.src.length) extra.push(`${L("Possible sources nearby", "Posibles fuentes cercanas")}: ${s.src.map(c => (LANG === "es" ? SRC_ES[c] : SRC[c]) || c).join(", ")}.`);
-  extra.push(L("ppt = parts per trillion, about one drop in 20 Olympic swimming pools. Numbers are averages from EPA tests, 2023 to 2025.", "ppt = partes por billón (un millón de millones), como una gota en 20 albercas olímpicas. Las cifras son promedios de las pruebas de la EPA, 2023 a 2025."));
-  if (rows) h += `<details class="more each"><summary>${L("See each chemical and what it does", "Ver cada químico y lo que hace")} (${rs.length + (li ? 1 : 0)})</summary>${rows}<p class="small">${esc(extra.join(" "))}</p></details>`;
+  if (rows) h += `<details class="more each"><summary>${L("See each chemical and what it does", "Ver cada químico y lo que hace")} (${rs.length + (li ? 1 : 0)})</summary>${rows}${extra.length ? `<p class="small">${esc(extra.join(" "))}</p>` : ""}</details>`;
   $("chart").innerHTML = h;
   recommend(s, rs, li);
   lens(s, keepX, rescX);
