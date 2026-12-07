@@ -585,13 +585,13 @@ function recommend(s, rs, li){
     look = shortOnly ? L(`No filter is tested for these. A <b>reverse osmosis</b> (RO) filter, which pushes water through a very fine screen, removes them.`, `Ningún filtro está probado para estos. Un filtro de <b>ósmosis inversa</b> (RO), que empuja el agua a través de una malla muy fina, los elimina.`) : L(`Look for a filter labeled <b>NSF 53</b> that says it reduces <b>PFAS</b>.`, `Busca un filtro con la etiqueta <b>NSF 53</b> que diga que reduce <b>PFAS</b>.`);
     order = shortOnly ? ["ro","sink","pitcher"] : ["pitcher","sink","ro"];
   } else {
-    lvl = L("No filter needed", "No se necesita filtro"); cls = "lo";
-    head = L("No filter needed for forever chemicals", "No necesitas filtro para químicos eternos");
+    lvl = L("Recommendation", "Recomendación"); cls = "lo";
+    head = L("No forever chemicals detected: no filter is needed", "No se detectaron químicos eternos: no se necesita filtro");
     look = L(`Older home? Lead from your own pipes isn't in this data. Look for a filter labeled <b>NSF 53</b> that says it reduces <b>lead</b>.`, `¿Casa antigua? El plomo de tus propias tuberías no está en estos datos. Busca un filtro con la etiqueta <b>NSF 53</b> que diga que reduce <b>plomo</b>.`);
     order = liHigh ? ["ro","pitcher","sink"] : ["pitcher2","sink","ro"];
   }
   let h = `<span class="lvl ${cls}">${lvl}</span><h2>${head}</h2><div class="look">${look}</div>`;
-  const card = (k, i) => { const p = PR(k); return `<div class="prod${i===0?" best":""}"><h3>${esc(p.n)}<em>${i===0?L("Best fit", "La mejor opción"):esc(p.t)}</em></h3><p>${esc(p.c)} ${esc(p.w)}</p><a class="buy" href="${esc(p.u)}" target="_blank" rel="noopener">${L("View on maker&rsquo;s site", "Ver en el sitio del fabricante")}</a></div>`; };
+  const card = (k, i) => { const p = PR(k); return `<div class="prod${i===0?" best":""}"><h3>${esc(p.n)}<em>${i===0?(cls === "lo" ? L("If you want one anyway", "Si de todos modos quieres uno") : L("Best fit", "La mejor opción")):esc(p.t)}</em></h3><p>${esc(p.c)} ${esc(p.w)}</p><a class="buy" href="${esc(p.u)}" target="_blank" rel="noopener">${L("View on maker&rsquo;s site", "Ver en el sitio del fabricante")}</a></div>`; };
   h += card(order[0], 0) + `<details class="more"><summary>${L("Other tested filters", "Otros filtros probados")}</summary>${order.slice(1).map((k, i) => card(k, i + 1)).join("")}</details>`;
   const notes = [];
   if (liHigh) notes.push(L("Lithium is high. Only a reverse osmosis filter removes much of it.", "El litio está alto. Solo un filtro de ósmosis inversa elimina buena parte."));
