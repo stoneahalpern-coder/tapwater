@@ -233,6 +233,8 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 .whatpfas{max-width:640px;margin:4px 0 14px}
 .whatpfas ul{margin:6px 0 10px;padding-left:20px}
 .whatpfas li{margin:6px 0}
+#why,#map,#how,#missionPage{padding-top:12px}
+#why .wrap,#map .wrap{padding-top:0!important}
 </style>
 </head>
 <body>
@@ -300,19 +302,12 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 
 
 
-<section class="band" id="why"><div class="wrap nat" style="padding-top:20px">
+<section class="band" id="why" hidden><div class="wrap nat" style="padding-top:20px">
 <div>
 <h2 data-t="31">The most common forever chemicals have no limit, and no home filter is tested for them</h2>
 <p class="small" data-t="32">EPA tests of 10,313 water systems, 2023 to 2025.</p>
 <div class="stats" id="stats"></div>
-<div id="map" style="scroll-margin-top:12px">
-<h3 data-t="33">State by state</h3>
-<div class="mtog" role="group" aria-label="Map shows"><button type="button" data-m="gap" aria-pressed="true" data-t="34">Chemicals no filter is tested for</button><button type="button" data-m="over" aria-pressed="false" data-t="35">Over a federal limit</button></div>
-<div class="map" id="tiles" aria-label="Map of states"></div>
-<div class="mleg" id="mleg"></div>
-<p id="mapInfo">Tap a state.</p>
-<p class="small" data-t="36">Share of each state&rsquo;s tested water systems. Large systems were all tested; small ones were sampled.</p>
-</div>
+
 
 <details class="more big"><summary data-t="37">Which PFAS show up most</summary>
 <div class="cols">
@@ -328,7 +323,17 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 </div>
 </section>
 
-<section class="band" id="how">
+<section class="band" id="map" hidden><div class="wrap" style="padding-top:20px">
+<div>
+<h2 data-t="33">State by state</h2>
+<div class="mtog" role="group" aria-label="Map shows"><button type="button" data-m="gap" aria-pressed="true" data-t="34">Chemicals no filter is tested for</button><button type="button" data-m="over" aria-pressed="false" data-t="35">Over a federal limit</button></div>
+<div class="map" id="tiles" aria-label="Map of states"></div>
+<div class="mleg" id="mleg"></div>
+<p id="mapInfo">Tap a state.</p>
+<p class="small" data-t="36">Share of each state&rsquo;s tested water systems. Large systems were all tested; small ones were sampled.</p>
+</div>
+</div></section>
+<section class="band" id="how" hidden>
 <div class="wrap">
 <h2 data-t="3">How it&rsquo;s built</h2>
 <details open><summary data-t="4">Data and method</summary>
@@ -463,8 +468,6 @@ $("close").addEventListener("click", shut);
 menu.addEventListener("click", e => { if (e.target.closest("a")) shut(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) shut(); });
 const tabs = [...document.querySelectorAll(".tabs2 a")];
-const spy = new IntersectionObserver(es => { for (const en of es) if (en.isIntersecting) tabs.forEach(t => t.classList.toggle("on", t.getAttribute("href") === "#" + en.target.id)); }, { rootMargin: "-45% 0px -50% 0px" });
-["check","why","map","how"].forEach(id => { const el = $(id); if (el) spy.observe(el); });
 function wash(z){
   const w = $("wave"), quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (quiet || !SYS || !/^\d{5}$/.test(z)) { run(z); return; }
@@ -492,7 +495,7 @@ function load(){
 function run(z){
   if (!SYS) return;
   if (!/^\d{5}$/.test(z)) { $("status").textContent = L("Enter a five-digit ZIP code.", "Escribe un código postal de cinco dígitos."); return; }
-  if (location.hash !== "#mission") try { history.replaceState(null, "", "#zip-" + z); } catch(e) {}
+  if (PAGE === "check") try { history.replaceState(null, "", "#zip-" + z); } catch(e) {}
   const ids = (ZIPS.get(z) || []).filter(i => SYS.has(i));
   if (!ids.length) {
     $("tabs").innerHTML = ""; $("sheet").hidden = true; $("lensWrap").hidden = true;
@@ -618,14 +621,16 @@ function lens(s, keepX, rescX){
 }
 
 
-// mission page routing
-const MAIN = ["hero","check","why","how"];
+// page routing: each tab is its own page
+const PAGES = {check:["hero","check"], why:["why"], map:["map"], how:["how"], mission:["missionPage"]};
+const ALL = ["hero","check","why","map","how","missionPage"];
+let PAGE = "check";
 function route(){
-  const m = location.hash === "#mission";
-  MAIN.forEach(id => { const el = $(id); if (el) el.hidden = m; });
-  $("missionPage").hidden = !m;
-  if (m) { tabs.forEach(t => t.classList.toggle("on", t.getAttribute("href") === "#mission")); scrollTo(0, 0); }
-  else if (/^#(check|why|map|how)$/.test(location.hash)) { const t = $(location.hash.slice(1)); if (t) requestAnimationFrame(() => t.scrollIntoView()); }
+  const h = location.hash.slice(1);
+  PAGE = h in PAGES ? h : "check";
+  ALL.forEach(id => { const el = $(id); if (el) el.hidden = !PAGES[PAGE].includes(id); });
+  tabs.forEach(t => t.classList.toggle("on", t.getAttribute("href") === "#" + PAGE));
+  scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
 route();
