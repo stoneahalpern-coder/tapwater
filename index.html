@@ -192,6 +192,13 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 .bub{position:absolute;bottom:-80px;border-radius:50%;background:radial-gradient(circle at 32% 30%,rgb(255 255 255 / .9) 0 12%,rgb(160 205 235 / .35) 40%,rgb(90 160 210 / .18) 100%);box-shadow:inset 0 0 0 1px rgb(90 160 210 / .45);animation:rise var(--d,7s) ease-in forwards}
 @keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:1}35%{transform:translate(var(--sx),-35vh)}65%{transform:translate(calc(var(--sx) * -1),-70vh)}90%{opacity:1}100%{transform:translate(0,calc(-100vh - 120px));opacity:0}}
 @media(prefers-reduced-motion:reduce){#bubbles{display:none}}
+.pfas{margin-top:34px;border-top:4px solid var(--ink);padding-top:14px}
+.pfas h2{font:700 clamp(24px,2.8vw,32px)/1.15 "Outfit",system-ui,sans-serif;margin:0 0 8px}
+.pfaslead{font:400 clamp(17px,1.8vw,19px)/1.5 "Outfit",system-ui,sans-serif;margin:0 0 18px;max-width:62ch}
+.pfasgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));gap:18px 28px}
+.pfasgrid div{border-top:1px solid var(--ink);padding-top:10px}
+.pfasgrid h3{font-size:16px;margin:0 0 4px}
+.pfasgrid p{margin:0;font-size:15px;line-height:1.5;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -223,6 +230,16 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 <button id="go" type="submit">Look up</button>
 </form>
 <div class="exs" id="exs">Or try:</div>
+<section class="pfas" aria-labelledby="pfasH">
+<h2 id="pfasH">What is PFAS?</h2>
+<p class="pfaslead">PFAS (per- and polyfluoroalkyl substances) are a family of thousands of man-made chemicals that repel water, grease and stains. They&rsquo;ve been used since the 1940s.</p>
+<div class="pfasgrid">
+<div><h3>Where they&rsquo;re used</h3><p>Nonstick pans, waterproof jackets, stain-resistant carpet, fast-food wrappers and firefighting foam.</p></div>
+<div><h3>Why &ldquo;forever chemicals&rdquo;</h3><p>Their carbon-fluorine bonds are among the strongest in chemistry, so they barely break down in nature or in your body.</p></div>
+<div><h3>How they get in tap water</h3><p>Factories, firefighting foam at airports and military bases, and landfills leak PFAS into rivers and groundwater that utilities draw from.</p></div>
+<div><h3>Why it matters</h3><p>Most Americans have PFAS in their blood. Some types are linked to cancer, immune problems and low birth weight.</p></div>
+</div>
+</section>
 </div>
 </header>
 
