@@ -205,6 +205,25 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 .reads span{display:block;font-size:14px;color:var(--mut)}
 .reads small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 #missionPage h2.rh{margin-top:34px}
+
+.gline{font:600 19px/1.35 "Outfit",sans-serif;margin:14px 0 10px}
+.gbar{display:flex;height:28px;border-radius:8px;overflow:hidden;background:var(--sheet)}
+.gbar .gc,.gkey i.gc{background:var(--teal)}
+.gbar .gu,.gkey i.gu{background:var(--slate)}
+.gkey{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--mut);margin:8px 0 4px}
+.gkey i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.gkey b{color:var(--ink)}
+.each{margin-top:18px}
+.crow{border-top:1px solid var(--rule)}
+.crow>summary{list-style:none;display:grid;grid-template-columns:1fr auto 9.5em;gap:12px;align-items:center;padding:10px 0;cursor:pointer;min-height:44px}
+.crow>summary::-webkit-details-marker{display:none}
+.cn{font-weight:700}
+.cv{font-variant-numeric:tabular-nums;text-align:right}
+.cp{font-size:13px;font-weight:600;text-align:right;color:var(--mut)}
+.cp.x{color:var(--red)}
+.cp.b{color:var(--blue)}
+.crow p{margin:0 0 12px;font-size:15px;color:var(--mut)}
+@media(max-width:600px){.crow>summary{grid-template-columns:1fr auto 7.5em;gap:8px}}
 </style>
 </head>
 <body>
@@ -250,19 +269,8 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 <div>
 <p class="verdict" id="verdict"></p>
 <p class="meta" id="meta"></p>
-<p class="hint" style="margin:0 0 8px">Tap a chemical for details. ppt = parts per trillion, about one drop in 20 Olympic pools.</p>
-<div class="chart" id="chart"></div>
-<details class="more"><summary>How to read this</summary>
-<div class="key">
-<span><i style="background:var(--red)"></i>Over a limit EPA is keeping</span>
-<span><i style="background:repeating-linear-gradient(135deg,var(--red) 0 5px,color-mix(in srgb,var(--red) 45%,transparent) 5px 9px)"></i>Over a limit EPA wants to repeal</span>
-<span><i style="background:var(--blue)"></i>Below its limit</span>
-<span><i style="background:var(--slate)"></i>No federal limit</span>
-<span><i style="border-left:2px dashed var(--ink);width:2px;border-radius:0"></i>Limit</span>
-</div>
-<p class="small">Health notes summarize studies, mostly at higher doses. Not a diagnosis.</p>
-<p class="small">Bar = average level (EPA&rsquo;s method). Tick = highest single sample.</p>
-</details>
+<div id="chart"></div>
+
 </div>
 <aside id="rec" aria-live="polite"></aside>
 </div>
@@ -401,7 +409,7 @@ const PRODUCTS = {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const fmt = v => v >= 100 ? Math.round(v).toLocaleString() : v >= 10 ? v.toFixed(1).replace(/\.0$/,"") : v.toFixed(1);
-const title = s => String(s).toLowerCase().replace(/\b([a-z])/g, m => m.toUpperCase()).replace(/\b(Of|And|The|Wd|Wsa|Cwd|Mwd|Dept)\b/g, m => ({Of:"of",And:"and",The:"the",Wd:"WD",Wsa:"WSA",Cwd:"CWD",Mwd:"MWD",Dept:"Dept"}[m]));
+const title = s => String(s).toLowerCase().replace(/\b([a-z])/g, m => m.toUpperCase()).replace(/\b(Of|And|The|Wd|Wsa|Cwd|Mwd|Dept)\b/g, m => ({Of:"of",And:"and",The:"the",Wd:"WD",Wsa:"WSA",Cwd:"CWD",Mwd:"MWD",Dept:"Dept"}[m])).replace(/\b(Cfpua|Pud|Mud|Wsd|Usa|Ua)\b/g, m => m.toUpperCase());
 let SYS = null, ZIPS = null, cur = null;
 
 $("exs").innerHTML = "Or try: " + EXAMPLES.map(e => `<button class="ex" type="button" data-z="${e[0]}">${esc(e[1])}</button>`).join("");
@@ -483,37 +491,39 @@ function show(s){
   else v = "No PFAS found";
   $("verdict").textContent = v;
   const src = s.w.map(w => WT[w] || w).join(", ");
-  $("meta").textContent = `${title(s.n)} (${s.id}), ${s.s === "L" ? "serves over 10,000 people" : "serves 10,000 or fewer"}, ${src}, ${s.l} sampling point${s.l>1?"s":""}, ${s.y[0]}${s.y[1]!==s.y[0]?"–"+s.y[1]:""}`;
+  $("meta").textContent = `${title(s.n)} · ${s.s === "L" ? "over 10,000 people" : "10,000 people or fewer"} · tested ${s.y[0]}${s.y[1]!==s.y[0]?"–"+s.y[1]:""}`;
 
-  const ticks = [1,4,10,100,1000];
+  const val = ([avg, mx]) => avg ?? mx;
+  const cov = rs.filter(([c]) => TOTAL.has(c)).reduce((t, [, v]) => t + val(v), 0);
+  const unc = rs.filter(([c]) => !TOTAL.has(c)).reduce((t, [, v]) => t + val(v), 0);
+  const tot = cov + unc, pu = tot ? Math.round(100 * unc / tot) : 0;
   let h = "";
   if (!rs.length) h += `<div class="empty">None of the 29 PFAS EPA tested for were found.</div>`;
-  for (const [c, [avg, mx, nd, n]] of rs) {
-    const a = avg ?? mx, cls = status(c, a);
-    const lim0 = KEEP[c] ?? RESC[c], lim = lim0 && lim0 <= 2000 ? lim0 : null;
-    let tag = "";
-    if (c in KEEP) tag = `Limit 4 ppt. Deadline may slip to 2031`;
-    else if (c in RESC) tag = `Limit 10 ppt. EPA wants to repeal it`;
-    else if (c === "PFBS") tag = `No limit of its own`;
-    else tag = `No federal limit`;
-    if (!TOTAL.has(c)) tag += ". No filter is certified for it";
-    tag = esc(tag) + `<span class="hl">${esc(HEALTH[c] || "Few health studies exist for this compound.")}</span>`;
-    h += `<details class="row"><summary><div class="nm">${esc(c)}<small>${esc(DESC[c] || "PFAS")}</small></div>
-      <div class="track"><div class="bar ${cls}" style="width:${pos(a,1,2000).toFixed(1)}%"></div><div class="mx" style="left:${pos(mx,1,2000).toFixed(1)}%"></div>${lim ? `<div class="lim" style="left:${pos(lim,1,2000).toFixed(1)}%"></div>` : ""}</div>
-      <div class="val">${fmt(a)} <abbr title="parts per trillion">ppt</abbr><small>in ${nd} of ${n} samples</small></div></summary><div class="tag">${tag}</div></details>`;
+  else {
+    const line = unc === 0 ? "Certified filters are tested for all of the PFAS found here."
+      : cov === 0 ? "No filter is certified for any of the PFAS found here."
+      : `${pu}% of the PFAS in your water isn't covered by any filter certification.`;
+    h += `<p class="gline">${esc(line)}</p>
+      <div class="gbar" role="img" aria-label="${esc(line)}"><div class="gc" style="width:${(100*cov/tot).toFixed(1)}%"></div><div class="gu" style="width:${(100*unc/tot).toFixed(1)}%"></div></div>
+      <div class="gkey"><span><i class="gc"></i>Covered by certified filters: <b>${fmt(cov)} ppt</b></span><span><i class="gu"></i>No filter certified: <b>${fmt(unc)} ppt</b></span></div>`;
   }
-  if (rs.length) h += `<div class="axis"><span></span><div class="t">${ticks.map(t => `<span style="left:${pos(t,1,2000)}%">${t}</span>`).join("")}</div><span>parts per trillion</span></div>`;
-  if (s.hi != null && s.hi >= .1) h += `<p class="small">PFAS mixture score: ${s.hi.toFixed(2)} (limit 1.0${s.x.includes("HI") ? ", exceeded" : ""}).</p>`;
+  const pill = c => { const a = val(s.r[c]), lim = KEEP[c] ?? RESC[c];
+    if (lim == null) return ["n", "No limit"];
+    return status(c, a) === "b" ? ["b", "Below the limit"] : ["x", "Over the limit"]; };
+  let rows = rs.map(([c, v]) => { const [k, l] = pill(c);
+    const lim = KEEP[c] ?? RESC[c];
+    const why = [lim != null ? `Federal limit ${lim} ppt${c in RESC ? ", which EPA wants to repeal" : ""}.` : "No federal limit.", TOTAL.has(c) ? "Certified filters are tested for it." : "No filter is certified for it."].join(" ");
+    return `<details class="crow"><summary><span class="cn">${esc(c)}</span><span class="cv">${fmt(val(v))} ppt</span><span class="cp ${k}">${l}</span></summary><p>${esc(why)} ${esc(HEALTH[c] || "Few health studies exist for this compound.")}</p></details>`; }).join("");
   if (li) {
-    const la = (li[0] ?? li[1]) / 1000, lm = li[1] / 1000;
-    h += `<details class="row" style="margin-top:14px;border-top:2px solid var(--ink)"><summary><div class="nm">Lithium<small>metal, mostly natural</small></div>
-      <div class="track"><div class="bar ${la >= 15 ? "x" : "b"}" style="width:${pos(la,1,1000).toFixed(1)}%"></div><div class="mx" style="left:${pos(lm,1,1000).toFixed(1)}%"></div><div class="lim" style="left:${pos(10,1,1000).toFixed(1)}%"></div></div>
-      <div class="val">${fmt(la)} <abbr title="parts per billion">ppb</abbr><small>in ${li[2]} of ${li[3]} samples</small></div></summary><div class="tag">ppb = parts per billion, about one drop in a backyard pool. No federal limit; EPA flags 10 ppb (dotted line).<span class="hl">${esc(HEALTH.lithium)}</span></div></details>`;
+    const la = (li[0] ?? li[1]) / 1000;
+    rows += `<details class="crow"><summary><span class="cn">Lithium</span><span class="cv">${fmt(la)} ppb</span><span class="cp ${la >= 10 ? "x" : "n"}">${la >= 10 ? "Above EPA's flag" : "Below EPA's flag"}</span></summary><p>Not PFAS; mostly natural. ppb = parts per billion. No federal limit; EPA flags 10 ppb. ${esc(HEALTH.lithium)}</p></details>`;
   }
   const extra = [];
+  if (s.hi != null && s.hi >= .1) extra.push(`PFAS mixture score: ${s.hi.toFixed(2)} (limit 1.0${s.x.includes("HI") ? ", exceeded" : ""}).`);
   if (s.t.length) extra.push(`Treatment in place: ${s.t.map(t => TREAT[t] || t).join(", ")}.`);
   if (s.src.length) extra.push(`Possible PFAS sources: ${s.src.map(c => SRC[c] || c).join(", ")}.`);
-  if (extra.length) h += `<p class="small">${esc(extra.join(" "))}</p>`;
+  extra.push("ppt = parts per trillion, about one drop in 20 Olympic pools. Levels are EPA-method averages, 2023 to 2025.");
+  if (rows) h += `<details class="more each"><summary>See each chemical (${rs.length + (li ? 1 : 0)})</summary>${rows}<p class="small">${esc(extra.join(" "))}</p></details>`;
   $("chart").innerHTML = h;
   recommend(s, rs, li);
   lens(s, keepX, rescX);
