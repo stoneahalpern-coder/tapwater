@@ -517,12 +517,12 @@ function recommend(s, rs, li){
   } else if (det.length) {
     lvl = "Optional"; cls = "md";
     head = shortOnly ? "Detections are short-chain PFAS that carbon filters handle poorly" : "Levels are below limits; a certified filter cuts them further";
-    look = shortOnly ? `No certification covers these compounds. If you filter, <b>reverse osmosis</b> (NSF/ANSI 58) is the technology that removes them.` : `Look for <b>NSF/ANSI 53</b> with a <b>PFOA/PFOS</b> or <b>Total PFAS</b> claim.`;
+    look = shortOnly ? `No certification covers these compounds. If you filter, <b>reverse osmosis</b> (NSF/ANSI 58) is the technology that removes them.` : "";
     order = shortOnly ? ["ro","sink","pitcher"] : ["pitcher","sink","ro"];
   } else {
     lvl = "Not needed for PFAS"; cls = "lo";
     head = "No filter needed for the chemicals EPA tested here";
-    look = `If your home has older plumbing, the risk is lead from your own pipes, which this data does not cover. There is no safe level of lead for children; it harms brain development. Look for <b>NSF/ANSI 53</b> with a <b>lead</b> claim.`;
+    look = `If your home has older plumbing, the risk is lead from your own pipes, which this data does not cover. There is no safe level of lead for children; it harms brain development.`;
     order = liHigh ? ["ro","pitcher","sink"] : ["pitcher","sink","ro"];
   }
   let h = `<span class="lvl ${cls}">${lvl}</span><h2>${head}</h2>${look ? `<div class="look">${look}</div>` : ""}`;
