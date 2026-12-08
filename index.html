@@ -191,6 +191,7 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 #bubbles{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:.55}
 .syslist{margin:8px 0 0;padding-left:1.1em;color:var(--ink)}
 .syslist li{margin:2px 0}
+.wiki{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;color:var(--blue)}
 @media(max-width:600px){.val small{white-space:normal;line-height:1.2}}
 .bub{position:absolute;bottom:-80px;border-radius:50%;background:radial-gradient(circle at 32% 30%,rgb(255 255 255 / .9) 0 12%,rgb(160 205 235 / .35) 40%,rgb(90 160 210 / .18) 100%);box-shadow:inset 0 0 0 1px rgb(90 160 210 / .45);animation:rise var(--d,7s) ease-in forwards}
 @keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:1}35%{transform:translate(var(--sx),-35vh)}65%{transform:translate(calc(var(--sx) * -1),-70vh)}90%{opacity:1}100%{transform:translate(0,calc(-100vh - 120px));opacity:0}}
@@ -355,6 +356,8 @@ const TOTAL = new Set(["PFOA","PFOS","PFHxS","PFNA","PFHpA","PFBS","PFDA"]);
 const SHORT = new Set(["PFBA","PFPeA","PFHxA","PFHpA","PFBS","PFPeS","PFMPA","PFMBA","NFDHA","PFEESA","4:2 FTS"]);
 const DESC = {PFOA:"long-chain, C8",PFOS:"long-chain, C8",PFHxS:"long-chain, C6 sulfonate",PFNA:"long-chain, C9","HFPO-DA":"GenX replacement",PFBS:"short-chain, C4",PFBA:"short-chain, C4",PFPeA:"short-chain, C5",PFHxA:"short-chain, C6",PFHpA:"short-chain, C7",PFDA:"long-chain, C10","6:2 FTS":"fluorotelomer",PFPeS:"short-chain, C5",lithium:"metal"};
 // Health notes: EPA 2022 health advisories and 2024 rule, IARC Monograph 135 (2023), EPA IRIS reviews, ATSDR toxicological profile (half-lives).
+const WIKI = {PFOA:"Perfluorooctanoic_acid",PFOS:"Perfluorooctanesulfonic_acid",PFHxS:"Perfluorohexanesulfonic_acid",PFNA:"Perfluorononanoic_acid","HFPO-DA":"GenX",PFBS:"Perfluorobutanesulfonic_acid",PFBA:"Perfluorobutanoic_acid",PFHxA:"Perfluorohexanoic_acid",PFDA:"Perfluorodecanoic_acid",lithium:"Lithium"};
+const wiki = (c, name, d) => WIKI[c] ? `<a class="wiki" href="https://en.wikipedia.org/wiki/${WIKI[c]}" target="_blank" rel="noopener">Learn more about ${esc(name)} (${esc(d)}) on Wikipedia &rarr;</a>` : `<a class="wiki" href="https://en.wikipedia.org/wiki/PFAS" target="_blank" rel="noopener">${esc(name)} (${esc(d)}) has no Wikipedia article yet. Learn more about PFAS, the chemical family it belongs to &rarr;</a>`;
 const HEALTH = {
  PFOA:"The WHO cancer agency rates it as causing cancer in people (kidney and testicular). Human studies link it to immune, heart and birth-weight effects. Stays in your body about 2 to 8 years.",
  PFOS:"Rated possibly cancer-causing by the WHO cancer agency. Human studies link it to immune, heart and birth-weight effects. Stays in your body about 3 to 7 years.",
@@ -483,7 +486,7 @@ function show(s){
     else if (c in REF) tag = `No federal limit; USGS health screening level ${REF[c]/1000} ppb (${(REF[c]).toLocaleString()} ppt)`;
     else tag = `No federal limit${SHORT.has(c) ? "; short-chain, passes carbon filters sooner" : ""}`;
     if (!TOTAL.has(c)) tag += ". Not in any filter certification";
-    tag = esc(tag) + `<span class="hl">${esc(HEALTH[c] || "Few health studies exist for this compound.")}</span>`;
+    tag = esc(tag) + `<span class="hl">${esc(HEALTH[c] || "Few health studies exist for this compound.")}</span>` + wiki(c, c, DESC[c] || "PFAS");
     h += `<details class="row"><summary><div class="nm">${esc(c)}<small>${esc(DESC[c] || "PFAS")}</small></div>
       <div class="track"><div class="bar ${cls}" style="width:${pos(a,1,2000).toFixed(1)}%"></div><div class="mx" style="left:${pos(mx,1,2000).toFixed(1)}%"></div>${lim ? `<div class="lim" style="left:${pos(lim,1,2000).toFixed(1)}%"></div>` : ""}</div>
       <div class="val">${fmt(a)} <abbr title="parts per trillion">ppt</abbr><small>in ${nd} of ${n} samples</small></div></summary><div class="tag">${tag}</div></details>`;
@@ -493,7 +496,7 @@ function show(s){
     const la = (li[0] ?? li[1]) / 1000, lm = li[1] / 1000;
     h += `<details class="row" style="margin-top:14px;border-top:2px solid var(--ink)"><summary><div class="nm">Lithium<small>metal, mostly natural</small></div>
       <div class="track"><div class="bar ${la >= 15 ? "x" : "b"}" style="width:${pos(la,1,1000).toFixed(1)}%"></div><div class="mx" style="left:${pos(lm,1,1000).toFixed(1)}%"></div><div class="lim" style="left:${pos(10,1,1000).toFixed(1)}%"></div></div>
-      <div class="val">${fmt(la)} <abbr title="parts per billion">ppb</abbr><small>in ${li[2]} of ${li[3]} samples</small></div></summary><div class="tag">Lithium is measured in parts per billion (ppb), 1,000 times more than parts per trillion. 1 ppb is about one drop in a large backyard swimming pool. No federal limit; EPA uses 10 ppb as a screening level (the dotted line).<span class="hl">${esc(HEALTH.lithium)}</span></div></details>`;
+      <div class="val">${fmt(la)} <abbr title="parts per billion">ppb</abbr><small>in ${li[2]} of ${li[3]} samples</small></div></summary><div class="tag">Lithium is measured in parts per billion (ppb), 1,000 times more than parts per trillion. 1 ppb is about one drop in a large backyard swimming pool. No federal limit; EPA uses 10 ppb as a screening level (the dotted line).<span class="hl">${esc(HEALTH.lithium)}</span>${wiki("lithium", "lithium", "metal")}</div></details>`;
   }
   $("chart").innerHTML = h;
   recommend(s, rs, li);
