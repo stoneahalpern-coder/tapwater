@@ -467,7 +467,7 @@ function show(s){
   else if (rs.length) v = `${rs.length} PFAS detected, all below federal limits`;
   else v = "No PFAS detected";
   $("verdict").textContent = v;
-  $("cav").hidden = !s.x.length;
+  $("cav").hidden = true;
   $("cav").textContent = `Based on EPA's ${s.y[0]}${s.y[1]!==s.y[0]?"–"+s.y[1]:""} tests at this system's worst sampling point. It is not a legal violation: compliance is judged later on a running yearly average.`;
   $("legend1").hidden = !Object.keys(s.r).length;
   const src = s.w.map(w => WT[w] || w).join(", ");
