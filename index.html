@@ -511,7 +511,7 @@ function recommend(s, rs, li){
   if (s.x.length) {
     lvl = "Filter recommended"; cls = "hi";
     head = "Filter your drinking and cooking water now";
-    look = `Look for <b>NSF/ANSI 58</b> (reverse osmosis) or <b>NSF/ANSI 53</b> with a <b>PFOA/PFOS</b> or <b>Total PFAS</b> claim on the performance data sheet.`;
+    look = "";
     order = shortAny || liHigh ? ["ro","sink","pitcher"] : ["sink","ro","pitcher"];
 
   } else if (det.length) {
@@ -525,7 +525,7 @@ function recommend(s, rs, li){
     look = `If your home has older plumbing, the risk is lead from your own pipes, which this data does not cover. There is no safe level of lead for children; it harms brain development. Look for <b>NSF/ANSI 53</b> with a <b>lead</b> claim.`;
     order = liHigh ? ["ro","pitcher","sink"] : ["pitcher","sink","ro"];
   }
-  let h = `<span class="lvl ${cls}">${lvl}</span><h2>${head}</h2><div class="look">${look}</div>`;
+  let h = `<span class="lvl ${cls}">${lvl}</span><h2>${head}</h2>${look ? `<div class="look">${look}</div>` : ""}`;
   const TYPES = {
     ro:{h:"Reverse osmosis",cert:"NSF/ANSI 58",why:"The best choice for the widest range, including short-chain PFAS and lithium, though no certification tests it for those yet.",p:["ro","ro2"]},
     sink:{h:"Under-sink carbon filter",cert:"NSF/ANSI 53 with a PFOA/PFOS claim",why:"Filters one tap without wasting water.",p:["sink"]},
