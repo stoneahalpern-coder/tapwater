@@ -249,15 +249,13 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 <p class="hint" style="margin:0 0 8px">Tap a chemical to see its limit and what it does in the body. Levels are in ppt, parts per trillion: 1 ppt is about one drop in 20 Olympic swimming pools.</p>
 <div class="chart" id="chart"></div>
 <p class="small" id="legend1" style="margin:10px 0 0">Bar: average at the worst sampling point &middot; Black tick: highest single sample &middot; Dotted line: federal limit</p>
-<details class="more"><summary>How to read this chart</summary>
-<div class="key">
+<div class="key" id="key1">
 <span><i style="background:var(--red)"></i>Above a limit EPA proposes to keep (PFOA, PFOS)</span>
 <span><i style="background:repeating-linear-gradient(135deg,var(--red) 0 5px,color-mix(in srgb,var(--red) 45%,transparent) 5px 9px)"></i>Above a 2024 limit EPA proposes to repeal</span>
 <span><i style="background:var(--blue)"></i>Detected, below its limit</span>
 <span><i style="background:var(--slate)"></i>Detected, no federal limit</span>
 <span><i style="border-left:2px dashed var(--ink);width:2px;border-radius:0"></i>Federal limit</span>
 </div>
-</details>
 </div>
 <aside id="rec" aria-live="polite"></aside>
 </div>
@@ -470,6 +468,7 @@ function show(s){
   $("cav").hidden = true;
   $("cav").textContent = `Based on EPA's ${s.y[0]}${s.y[1]!==s.y[0]?"–"+s.y[1]:""} tests at this system's worst sampling point. It is not a legal violation: compliance is judged later on a running yearly average.`;
   $("legend1").hidden = !Object.keys(s.r).length;
+  $("key1").hidden = $("legend1").hidden;
   const src = s.w.map(w => WT[w] || w).join(", ");
   $("meta").textContent = `${title(s.n)} (${s.id}), ${s.s === "L" ? "serves over 10,000 people" : "serves 10,000 or fewer"}, ${src}, ${s.l} sampling point${s.l>1?"s":""}, ${s.y[0]}${s.y[1]!==s.y[0]?"–"+s.y[1]:""}`;
 
